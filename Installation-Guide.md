@@ -19,12 +19,14 @@ From now on, run commands at the project root if not specified otherwise.
    - [Host](#host)
 
 ## Linux
+
 If your GNU libc version in the host (or target) machine is less than the version of it in the container, built libraries won't work.\
 For example, if your host OS is Ubuntu 18.04, you cannot use Docker *3.
 
 *3 Of course you can still use Docker, but you need to write `Dockerfile` by yourself.
 
 ### Docker
+
 1. Install Docker
 
    Make sure you can run `docker` command without using `sudo`.
@@ -78,7 +80,8 @@ For example, if your host OS is Ubuntu 18.04, you cannot use Docker *3.
 If the command finishes successfully, required files will be installed to your host machine.
 
 ### Host
-If your GNU libc version in the target machine is compatible with it in the container, always use [Docker](#docker).
+
+If your GNU libc version in the target machine is compatible with it in the container, always use [Docker](#docker).\
 Otherwise, please go on.
 
 1. (Optional) If you'd like to link OpenCV dynamically, install OpenCV.\
@@ -142,23 +145,65 @@ Otherwise, please go on.
    # pip3 install numpy --user
    ```
 
-1. (Optional) Install Android SDK and Android NDK, and set environment variables
-
-   - bash
-
-      ```sh
-      export ANDROID_HOME=/path/to/SDK
-      # ATTENTION!: Currently Bazel does not support NDK r22, so use NDK r21 instead.
-      export ANDROID_NDK_HOME=/path/to/ndk/21.4.7075529
-      ```
+1. (Optional) [Install Android SDK and Android NDK](#android-configuration)
 
 1. Run [build command](#build-command)
 
 # Android Configuration
 
+1. Install [Android Studio](https://developer.android.com/studio/install)
+
+1. Install Android SDK and NDK
+
+   Open **SDK Manager > SDK Tools** and install Android SDK Build Tools and NDK. \
+   Note the following 2 points.
+      - Bazel will use the newest version of Build Tools found automatically, but the latest Bazel (4.2.1) does not support Build Tools >= 31.0.0, so you need to uncheck these versions.
+      - Bazel does not support NDK >= r22 yet
+
+   ![Android Studio (SDK Tools)](https://user-images.githubusercontent.com/4690128/144735652-21339ab0-5a45-4277-b7ee-39d106b5e1e6.png)
+
+1. Install JDK (>= 8)
+
+   You can [install JDK](https://developer.android.com/studio/intro/studio-config#jdk) with Android Studio.
+
+1. Set environment variables
+
+   - Linux/macOS
+      ```sh
+      # Set JAVA_HOME. Don't include extra directories
+      #   GOOD: $HOME/.jdks/openjdk-17.0.1/
+      #   BAD:  $HOME/.jdks/openjdk-17.0.1/bin
+      export JAVA_HOME=/path/to/JDK
+
+      # Set ANDROID_HOME
+      # This directory should contain directories such as `platforms` and `platform-tools`.
+      export ANDROID_HOME=/path/to/SDK
+
+      # Set ANDROID_NDK_HOME
+      # This is usually like `$ANDROID_HOME/ndk/21.4.7075529
+      export ANDROID_NDK_HOME=/path/to/NDK
+      ```
+   - Windows
+
+      Set them using GUI
+
+1. Set API Level
+
+   To support older Android, you need to specify API level for NDK in `WORKSPACE` file.\
+   Otherwise, some symbols in `libmediapipe_jni.so` cannot be resolved and `DllNotFoundException` will be thrown at runtime.
+
+   ```bzl
+   android_ndk_repository(
+     name = "androidndk",
+     api_level = 21,
+   )
+   ```
+
 # Build Command
 
 # FAQ
+
 ## Is there any negative impact on performance by using Docker?
+
 Docker is only used to build native libraries, not at runtime, so there is no impact on performance.
 It is possible that the build time will increase (especially when the host OS is Windows), but unless you are building libraries repeatedly, it should be much less stressful than installing all the dependent tools manually.
