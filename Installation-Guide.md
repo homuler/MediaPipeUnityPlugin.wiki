@@ -1,4 +1,4 @@
-This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `Google.Protobuf.dll`, etc), so you need to build them first.
+This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `Google.Protobuf.dll`, etc), so you need to build them first.\
 Note that the libraries that can be built differ depending on your environment.
 
 # Supported Platforms
@@ -134,9 +134,16 @@ Otherwise, please go on.
    nuget
    ```
 
-1. Install numpy
+1. Install Python
 
-   If your Python version is not 3.9.x, install it here in your favorite way, too.
+   If your Python version is **not 3.9.x**, install it here in your favorite way.
+   
+   ```sh
+   python --version
+   # Python 3.9.x
+   ```
+
+1. Install numpy
 
    ```sh
    pip install numpy --user
@@ -195,7 +202,7 @@ Otherwise, please go on.
    ```bzl
    android_ndk_repository(
      name = "androidndk",
-     api_level = 21,
+     api_level = 21, # add this line
    )
    ```
 
