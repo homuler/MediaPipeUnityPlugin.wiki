@@ -207,6 +207,10 @@ Otherwise, please go on.
 
 # Build Command
 
+# Known Issues
+
+## macOS
+
 # FAQ
 
 ## Is there any negative impact on performance by using Docker?
