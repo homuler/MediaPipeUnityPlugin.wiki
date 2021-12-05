@@ -20,7 +20,7 @@ From now on, run commands at the project root if not specified otherwise.
 ## Linux
 
 **ATTENTION!**: If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
-For the same reason, if your host OS is Ubuntu 18.04, you cannot use Docker *3, whose images are based on Arch Linux or Ubuntu 20.04.\
+For the same reason, if your host OS is Ubuntu 18.04, you cannot use Docker *3, whose images are based on Arch Linux or Ubuntu 20.04.
 
 *3 Of course you can still use Docker, but you need to write `Dockerfile` by yourself.
 
