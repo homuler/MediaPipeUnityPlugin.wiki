@@ -2,15 +2,14 @@ This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `
 Note that the libraries that can be built differ depending on your environment.
 
 # Supported Platforms
-| Host *1 \ Target Platform | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
-| :-----------------------: | :----: | :------------: | :------------: | :-----------: | :--------------: | :-----: | :-: | :---: |
-| Linux (AMD64)             |   ✅   |      ✅        |                |               |                  |   ✅    |     |       |
-| Intel Mac                 |   ✅   |                |       ✅       |               |                  |   ✅    | ✅  |       |
-| M1 Mac                    |   ✅   |                |                |      ✅       |                  |   ✅    | ✅  |       |
-| Windows 10 (AMD64) *2     |   ✅   |      ✅        |                |               |        ✅        |   ✅    |     |       |
+|    Target Platform     | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
+| :--------------------: | :----: | :------------: | :------------: | :-----------: | :--------------: | :-----: | :-: | :---: |
+| Linux (AMD64)          |   ✅   |      ✅        |                |               |                  |   ✅    |     |       |
+| Intel Mac              |   ✅   |                |       ✅       |               |                  |   ✅    | ✅  |       |
+| M1 Mac                 |   ✅   |                |                |      ✅       |                  |   ✅    | ✅  |       |
+| Windows 10 (AMD64) *1  |   ✅   |      ✅        |                |               |        ✅        |   ✅    |     |       |
 
-*1 If you can make use of VM, you can also build libraries on the guest OS.\
-*2 Windows 11 will be OK, too.
+*1 Windows 11 will be OK, too.
 
 From now on, run commands at the project root if not specified otherwise.
 
@@ -20,8 +19,8 @@ From now on, run commands at the project root if not specified otherwise.
 
 ## Linux
 
-If your GNU libc version in the host (or target) machine is less than the version of it in the container, built libraries won't work.\
-For example, if your host OS is Ubuntu 18.04, you cannot use Docker *3.
+**ATTENTION!**: If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
+For the same reason, if your host OS is Ubuntu 18.04, you cannot use Docker *3, whose images are based on Arch Linux or Ubuntu 20.04.\
 
 *3 Of course you can still use Docker, but you need to write `Dockerfile` by yourself.
 
