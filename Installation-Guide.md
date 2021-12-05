@@ -211,5 +211,5 @@ Otherwise, please go on.
 
 ## Is there any negative impact on performance by using Docker?
 
-Docker is only used to build native libraries, not at runtime, so there is no impact on performance.
+Docker is only used to build native libraries, not at runtime, so there is no impact on performance.\
 It is possible that the build time will increase (especially when the host OS is Windows), but unless you are building libraries repeatedly, it should be much less stressful than installing all the dependent tools manually.
