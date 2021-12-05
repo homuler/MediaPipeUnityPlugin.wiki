@@ -1,36 +1,58 @@
-## Installation Guide
+This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `Google.Protobuf.dll`, etc), so you need to build them first.
+Note that the libraries that can be built differ depending on your environment.
 
-Run commands at the project root if not specified otherwise.\
-Also note that you need to build native libraries for Desktop CPU or GPU to run this plugin on UnityEditor.
+# Supported Platforms
+| Host *1 \ Target Platform | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
+| :-----------------------: | :----: | :------------: | :------------: | :-----------: | :--------------: | :-----: | :-: | :---: |
+| Linux (AMD64)             |   ✅   |      ✅        |                |               |                  |   ✅    |     |       |
+| Intel Mac                 |   ✅   |                |       ✅       |               |                  |   ✅    | ✅  |       |
+| M1 Mac                    |   ✅   |                |                |      ✅       |                  |   ✅    | ✅  |       |
+| Windows 10 (AMD64) *2     |   ✅   |      ✅        |                |               |        ✅        |   ✅    |     |       |
 
-As long as Docker is available on your environment, Docker is always preferable.\
-Docker is only used to build native libraries, not at runtime, so there is no impact on performance.
+*1 If you can make use of VM, you can also build libraries on the guest OS.\
+*2 Windows 11 will be OK, too.
 
-- [Docker for Linux](#docker-for-linux)
+From now on, run commands at the project root if not specified otherwise.
+
 - [Linux](#linux)
-- [Docker for Windows](#docker-for-windows)
-- [Windows](#windows)
-- [macOS](#macOS)
+   - [Docker](#docker)
+   - [Host](#host)
 
-### Docker for Linux
+## Linux
+If your GNU libc version in the host (or target) machine is less than the version of it in the container, built libraries won't work.\
+For example, if your host OS is Ubuntu 18.04, you cannot use Docker *3.
 
-**ATTENTION!**: If your GNU libc version does not match the version of it in the container, built libraries don't work on your machine probably.
+*3 Of course you can still use Docker, but you need to write `Dockerfile` by yourself.
+
+### Docker
+1. Install Docker
+
+   Make sure you can run `docker` command without using `sudo`.
 
 1. Build a Docker image
 
-   ```sh
-   docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
+   There are two Dockerfiles, based on Arch Linux and Ubuntu 20.04 images respectively, so use whichever you prefer.
 
-   # Above command may fail depending on glibc version installed to your host machine.
-   # cf. https://serverfault.com/questions/1052963/pacman-doesnt-work-in-docker-image
-   #
-   # In that case, apply a patch.
-   #
-   #   git apply docker/linux/x86_64/glibc.patch
+   - Arch Linux image
 
-   # You can specify MIRROR_COUNTRY to increase download speed
-   docker build --build-arg RANKMIRROS=true --build-arg MIRROR_COUNTRY=FR,GB -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
-   ```
+      ```sh
+      docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
+
+      # Above command may fail depending on glibc version installed to your host machine.
+      # cf. https://serverfault.com/questions/1052963/pacman-doesnt-work-in-docker-image
+      #
+      # In that case, apply a patch.
+      #
+      #   git apply docker/linux/x86_64/glibc.patch
+
+      # You can specify MIRROR_COUNTRY to increase download speed
+      docker build --build-arg RANKMIRROS=true --build-arg MIRROR_COUNTRY=FR,GB -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
+      ```
+   - Ubuntu 20.04 image
+
+      ```
+      docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile.ubuntu
+      ```
 
 1. Run a Docker container
 
@@ -46,57 +68,63 @@ Docker is only used to build native libraries, not at runtime, so there is no im
 
    ```sh
    # Build native libraries for Desktop CPU.
-   # Note that you need to specify `--opencv=cmake`, because OpenCV is not installed to the container.
-   python build.py build --desktop cpu --opencv=cmake -v
+   # Note that you need to specify `--opencv cmake`, because OpenCV is not installed to the container.
+   python build.py build --desktop cpu --opencv cmake -v
 
    # Build native libraries for Desktop GPU and Android
-   python build.py build --desktop gpu --android arm64 --opencv=cmake -v
+   python build.py build --desktop gpu --android arm64 --opencv cmake -v
    ```
 
 If the command finishes successfully, required files will be installed to your host machine.
 
-### Linux
+### Host
+If your GNU libc version in the target machine is compatible with it in the container, always use [Docker](#docker).
+Otherwise, please go on.
 
-1. (Optional) Install OpenCV and FFmpeg\
-   You can skip this if you plan to build OpenCV with MediaPipe (see [Build Command](https://github.com/homuler/MediaPipeUnityPlugin#build-command) for more details).
+1. (Optional) If you'd like to link OpenCV dynamically, install OpenCV.\
+   Skip this step if you want to link OpenCV statically or if you don't know what it means.
 
-   By default, it is assumed that OpenCV 3 is installed under `/usr` (e.g. `/usr/lib/libopencv_core.so`).\
-   If your version or path is different, please edit [third_party/opencv_linux.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_linux.BUILD) and [WORKSPACE](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/WORKSPACE).
+   By default, it is assumed that OpenCV 3 is installed under `/usr/lib` (e.g. `/usr/lib/libopencv_core.so`).\
+   If your version or path is different, you need to edit [third_party/opencv_linux.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_linux.BUILD) and [WORKSPACE](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/WORKSPACE).
 
-   For example, if you use ArchLinux and [opencv3-opt](https://aur.archlinux.org/packages/opencv3-opt/), OpenCV 3 is installed under `/opt/opencv3`.\
-   In this case, your `WORKSPACE` will look like this.
+   - Installation path is different
 
-   ```starlark
-   new_local_repository(
-       name = "linux_opencv",
-       build_file = "@//third_party:opencv_linux.BUILD",
-       path = "/opt/opencv3",
-   )
-   ```
+      If you use Ubuntu, probably OpenCV's shared libraries is installed under `/usr/lib/x86_64-linux-gnu/`.
+      In this case, your `WORKSPACE` file would be like this:
 
-   On the other hand, if you use Ubuntu, probably OpenCV's shared libraries is installed under `/usr/lib/x86_64-linux-gnu/`.\
-   In that case, your `opencv_linux.BUILD` would be like this.
+      ```starlark
+      new_local_repository(
+          name = "linux_opencv",
+          build_file = "@//third_party:opencv_linux.BUILD",
+          path = "/usr/lib/x86_64-linux-gnu",
+      )
+      ```
 
-   ```starlark
-   cc_library(
-       name = "opencv",
-       srcs = glob(
-           [
-               "lib/x86_64-linux-gnu/libopencv_core.so",
-               "lib/x86_64-linux-gnu/libopencv_calib3d.so",
-               "lib/x86_64-linux-gnu/libopencv_features2d.so",
-               "lib/x86_64-linux-gnu/libopencv_highgui.so",
-               "lib/x86_64-linux-gnu/libopencv_imgcodecs.so",
-               "lib/x86_64-linux-gnu/libopencv_imgproc.so",
-               "lib/x86_64-linux-gnu/libopencv_video.so",
-               "lib/x86_64-linux-gnu/libopencv_videoio.so",
-           ],
-       ),
-       ...
-   )
-   ```
+   - OpenCV 4
 
-1. Install Bazelisk and NuGet, and ensure you can run them
+      Edit `third_party/opencv_linux.BUILD` like this.
+
+      ```starlark
+      cc_library(
+          name = "opencv",
+          ...
+          hdrs = glob([
+              # For OpenCV 3.x
+              # "include/opencv2/**/*.h*",
+              # For OpenCV 4.x
+              "include/opencv4/opencv2/**/*.h*",
+          ]),
+          includes = [
+              # For OpenCV 3.x
+              # "include/",
+              # For OpenCV 4.x
+              "include/opencv4/",
+          ],
+          ...
+     )
+     ```
+
+1. Install [Bazelisk](https://github.com/bazelbuild/bazelisk#installation) and [NuGet](https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#nugetexe-cli), and ensure you can run them.
 
    ```sh
    bazel --version
@@ -104,6 +132,8 @@ If the command finishes successfully, required files will be installed to your h
    ```
 
 1. Install numpy
+
+   If your Python version is not 3.9.x, install it here in your favorite way, too.
 
    ```sh
    pip install numpy --user
@@ -114,189 +144,21 @@ If the command finishes successfully, required files will be installed to your h
 
 1. (Optional) Install Android SDK and Android NDK, and set environment variables
 
-   ```sh
-   # bash
-   export ANDROID_HOME=/path/to/SDK
-   # ATTENTION!: Currently Bazel does not support NDK r22, so use NDK r21 instead.
-   export ANDROID_NDK_HOME=/path/to/ndk/21.4.7075529
-   ```
+   - bash
+
+      ```sh
+      export ANDROID_HOME=/path/to/SDK
+      # ATTENTION!: Currently Bazel does not support NDK r22, so use NDK r21 instead.
+      export ANDROID_NDK_HOME=/path/to/ndk/21.4.7075529
+      ```
 
 1. Run [build command](#build-command)
 
-### Docker for Windows
+# Android Configuration
 
-#### Desktop/UnityEditor
+# Build Command
 
-1. Switch to windows containers
-
-   Note that Hyper-V backend is required (that is, Windows 10 Home is not supported).
-
-1. Build a Docker image
-
-   ```bat
-   docker build -t mediapipe_unity:windows . -f docker/windows/x86_64/Dockerfile
-   ```
-
-   This process will hang when MSYS2 is being installed.\
-   If this issue occurs, remove `C:\ProgramData\Docker\tmp\hcs*\Files\$Recycle.Bin\` manually (hcs\* is random name).\
-   cf. https://github.com/docker/for-win/issues/8910
-
-1. Run a Docker container
-
-   ```bat
-   Rem Run with `Packages` directory mounted to the container
-   Rem Specify `--cpus` and `--memory` options according to your machine.
-   docker run --cpus=8 --memory=12g ^
-       --mount type=bind,src=%CD%\Packages,dst=C:\mediapipe\Packages ^
-       --mount type=bind,src=%CD%\Assets,dst=C:\mediapipe\Assets ^
-       -it mediapipe_unity:windows
-   ```
-
-1. (Experimental) If you'd like to build native libraries for Android, apply a patch to bazel.
-
-   ```bat
-   Rem Run inside the container
-
-   git clone https://github.com/bazelbuild/bazel.git C:\bazel
-   cd C:\bazel
-   git checkout 4.2.1
-   git apply ..\mediapipe\third_party\bazel_android_fixes.diff
-   bazel --output_user_root=C:\_bzl build //src:bazel.exe
-   cp bazel-bin\src\bazel.exe C:\bin
-   cd C:\mediapipe
-   ```
-
-1. Run [build command](#build-command) inside the container
-   ```bat
-   python build.py build --desktop cpu --opencv=cmake -v
-   ```
-
-If the command finishes successfully, required files will be installed to your host machine.
-
-#### Android
-
-1. Switch to Linux containers
-
-   Note that you cannot build native libraries for Desktop with Linux containers.
-
-1. Build a Docker image
-
-   ```bat
-   Rem You may skip applying a patch depending on your machine settings.
-   Rem See https://serverfault.com/questions/1052963/pacman-doesnt-work-in-docker-image for more details.
-   git apply docker/linux/x86_64/pacman.patch
-
-   docker build -t mediapipe_unity:linux . -f docker/linux/x86_64/Dockerfile
-   ```
-
-1. Run a Docker container
-
-   ```bat
-   Rem Run with `Packages` directory mounted to the container
-   Rem Specify `--cpus` and `--memory` options according to your machine.
-   docker run --cpus=16 --memory=8g ^
-       --mount type=bind,src=%CD%\Packages,dst=/home/mediapipe/Packages ^
-       --mount type=bind,src=%CD%\Assets,dst=/home/mediapipe/Assets ^
-       -it mediapipe_unity:linux
-   ```
-
-1. Run [build command](#build-command) inside the container
-   ```sh
-   python build.py build --android arm64 -v
-   ```
-
-If the command finishes successfully, required files will be installed to your host machine.
-
-### Windows
-
-#### Desktop/UnityEditor
-
-1. Follow [mediapipe's installation guide](https://google.github.io/mediapipe/getting_started/install.html#installing-on-windows) and
-   install MSYS2, Python, Visual C++ Build Tools 2019, WinSDK and Bazel (step1 ~ step6).
-
-1. (Optional) Install Opencv
-
-   By default, it is assumed that OpenCV 3.4.16 is installed under `C:\opencv`.\
-   If your version or path is different, please edit [third_party/opencv_windows.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_windows.BUILD) and [WORKSPACE](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/WORKSPACE).
-
-1. Install NuGet, and ensure you can run them
-
-   ```sh
-   bazel --version
-   nuget
-   ```
-
-1. Install numpy
-
-   ```bat
-   pip install numpy --user
-   ```
-
-1. Set `PYTHON_BIN_PATH`
-
-   ```bat
-   set PYTHON_BIN_PATH=C:\path\to\python.exe
-   ```
-
-   When the path includes space characters (e.g. `C:\Program Files\Python39\python.exe`), it's reported that build command will fail.\
-   In that case, install python to another directory as a workaround (it's unnecessary to set the path to `%PATH%`, but don't forget to install numpy for the new Python).
-
-1. Run [build command](#build-command)
-   ```bat
-   python build.py build --desktop cpu --opencv=cmake -v
-   Rem or if you'd like to use local OpenCV
-   python build.py build --desktop cpu --include_opencv_libs -v
-   ```
-
-#### Android
-
-You cannot build native libraries for Android on Windows 10, so use [Docker for Windows](https://github.com/homuler/MediaPipeUnityPlugin#android) instead.
-
-### macOS
-
-1. Install [Homebrew](https://brew.sh)
-
-1. (Optional) Install OpenCV 3 and FFmpeg
-   You can skip this if you plan to build OpenCV with MediaPipe (see [Build Command](https://github.com/homuler/MediaPipeUnityPlugin#build-command) for more details).
-   Note that you need to install Xcode in this case.
-
-   ```sh
-   brew install opencv@3
-   brew uninstall --ignore-dependencies glog
-   ```
-
-1. Install Python
-
-   ```sh
-   brew install python
-
-   # Python version must be >= 3.9.0
-   sudo ln -s -f /usr/local/bin/python3.9 /usr/local/bin/python
-   pip3 install --user six numpy
-   ```
-
-1. Install Bazelisk and NuGet
-
-   ```sh
-   brew install bazelisk
-   # Note that you need to specify bazel version if you'd like to build for iOS
-   # See https://github.com/bazelbuild/bazelisk for more details.
-   #
-   #  e.g. export USE_BAZEL_VERSION=3.7.2
-
-   brew install nuget
-   ```
-
-1. (Optional) Install Xcode
-
-1. (Optional) If you'd like to build for iOS, open [`mediapipe_api/objc/BUILD`](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/mediapipe_api/objc/BUILD#L29) and modify `bundle_id`.
-
-1. (Optional) Install Android SDK and Android NDK, and set environment variables
-
-   ```sh
-   export ANDROID_HOME=/path/to/SDK
-   # ATTENTION!: Currently Bazel does not support NDK r22, so use NDK r21 instead.
-   export ANDROID_NDK_HOME=/path/to/ndk/21.4.7075529
-   ```
-
-1. Run [build command](#build-command)
+# FAQ
+## Is there any negative impact on performance by using Docker?
+Docker is only used to build native libraries, not at runtime, so there is no impact on performance.
+It is possible that the build time will increase (especially when the host OS is Windows), but unless you are building libraries repeatedly, it should be much less stressful than installing all the dependent tools manually.
