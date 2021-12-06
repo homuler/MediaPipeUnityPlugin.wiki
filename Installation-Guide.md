@@ -270,6 +270,7 @@ Otherwise, please go on.
 ## Windows
 
 ### Docker Windows Container
+**ATTENTION!** Hyper-V backend is required (that is, Windows 10 Home is not supported).
 
 1. Install [Docker Desktop](https://docs.docker.com/desktop/windows/install/)
 
@@ -357,6 +358,7 @@ If the command finishes successfully, required files will be installed to your h
 
 ### Windows 10
 **ATTENTION!**  You cannot build libraries for **Android** with the following steps.
+If you use Window 10 Pro, go to [Docker Windows Container](#docker-windows-container).
 
 1. Install [MSYS2](https://www.msys2.org/) and edit the `%PATH%` environment variable.
 
