@@ -84,7 +84,7 @@ If your GNU libc version in the target machine is compatible with it in the cont
 Otherwise, please go on.
 
 1. (Optional) If you'd like to link OpenCV dynamically, install OpenCV.\
-   Skip this step if you want to link OpenCV statically or if you don't know what it means.
+   Skip this step if you want to link OpenCV statically.
 
    By default, it is assumed that OpenCV 3 is installed under `/usr/lib` (e.g. `/usr/lib/libopencv_core.so`).\
    If your version or path is different, you need to edit [third_party/opencv_linux.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_linux.BUILD) and [WORKSPACE](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/WORKSPACE).
@@ -151,9 +151,117 @@ Otherwise, please go on.
    # pip3 install numpy --user
    ```
 
-1. (Optional) [Install Android SDK and Android NDK](#android-configuration)
+1. (For Android) [Install Android SDK and Android NDK](#android-configuration)
 
 1. Run [build command](#build-command)
+
+## macOS
+
+### Intel Mac
+1. Install [Homebrew](https://brew.sh)
+
+1. Install OpenCV 3.
+
+   It's essentially an optional step, but if you'd like to build libraries for iOS, it's necessary because of a bug.
+
+   ```sh
+   brew install opencv@3
+   brew uninstall --ignore-dependencies glog
+   ```
+
+1. Install Python and numpy
+
+   If your Python version is **not 3.9.x**, install it here in your favorite way.
+
+   ```sh
+   brew install python
+
+   # Python version must be >= 3.9.0 and < 3.10.0
+   sudo ln -s -f /usr/local/bin/python3.9 /usr/local/bin/python
+   pip3 install --user six numpy
+   ```
+
+1. Install [Bazelisk](https://github.com/bazelbuild/bazelisk#installation) and [NuGet](https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#nugetexe-cli)
+
+   ```sh
+   brew install bazelisk
+   brew install nuget
+   ```
+
+1. (For iOS) Install Xcode using App Store
+
+   After that, install the Command Line Tools, too.
+
+   ```sh
+   xcode-select --install
+   ```
+
+1. (For iOS) Open [`mediapipe_api/objc/BUILD`](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/mediapipe_api/objc/BUILD#L29) and modify `bundle_id`.
+
+1. (For Android) [Install Android SDK and Android NDK](#android-configuration)
+
+1. Run [build command](#build-command)
+
+### M1 Mac
+
+
+### Intel Mac
+1. Install [Homebrew](https://brew.sh)
+
+1. Install OpenCV 3.
+
+   It's essentially an optional step, but if you'd like to build libraries for iOS, it's necessary because of a bug.
+
+   ```sh
+   brew install opencv@3
+   brew uninstall --ignore-dependencies glog
+   ```
+
+1. Install Python and numpy
+
+   If your Python version is **not 3.9.x**, install it here in your favorite way.
+
+   ```sh
+   brew install python
+
+   python3.9 --version
+   # Python 3.9.x
+   pip3 install --user six numpy
+   ```
+
+1. Install [Bazelisk](https://github.com/bazelbuild/bazelisk#installation)
+
+   ```sh
+   brew install bazelisk
+   ```
+
+1. Install [NuGet](https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#nugetexe-cli)
+
+   ```sh
+   /usr/sbin/softwareupdate --install-rosetta
+
+   # Install Homebrew using Rosetta 2
+   # Before running the command, please check https://brew.sh/ for the correct URL
+   arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+   # Install NuGet using Rosetta 2
+   arch -x86_64 /usr/local/homebrew/bin/brew install nuget
+   ```
+
+1. (For iOS) Install Xcode using App Store
+
+   After that, install the Command Line Tools, too.
+
+   ```sh
+   xcode-select --install
+   ```
+
+1. (For iOS) Open [`mediapipe_api/objc/BUILD`](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/mediapipe_api/objc/BUILD#L29) and modify `bundle_id`.
+
+1. (For Android) [Install Android SDK and Android NDK](#android-configuration)
+
+1. Run [build command](#build-command)
+
 
 # Android Configuration
 
