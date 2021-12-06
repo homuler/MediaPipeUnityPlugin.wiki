@@ -3,6 +3,8 @@ Note that the libraries that can be built differ depending on your environment.
 
 # Supported Platforms
 
+**ATTENTION!** GPU mode is not supported on macOS and Windows.
+
 |                        | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
 | :--------------------: | :----: | :------------: | :------------: | :-----------: | :--------------: | :-----: | :-: | :---: |
 | Linux (AMD64)          |   ✅   |      ✅        |                |               |                  |   ✅    |     |       |
