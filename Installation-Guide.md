@@ -2,6 +2,7 @@ This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `
 Note that the libraries that can be built differ depending on your environment.
 
 # Supported Platforms
+
 Build environment x Target Platform Matrix
 
 |                        | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
@@ -29,6 +30,7 @@ From now on, run commands at the project root if not specified otherwise.
 ## Linux
 
 **ATTENTION!** If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
+For the same reason, if your target machine's GNU libc version is less than 2.27, you cannot use Docker *2.
 
 *2 You can still use Docker, but you need to write `Dockerfile` by yourself.
 
@@ -40,23 +42,18 @@ From now on, run commands at the project root if not specified otherwise.
 
 1. Build a Docker image
 
-   There are two Dockerfiles, based on Arch Linux and Ubuntu 18.04 images respectively, so use whichever you prefer.
+   There are two `Dockerfile`s, based on Arch Linux and Ubuntu 18.04 images respectively, so use whichever you prefer.\
+   Each of them uses a different version of GLIBC.
 
    - Arch Linux image
 
       ```sh
       docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
 
-      # Above command may fail depending on glibc version installed to your host machine.
-      # cf. https://serverfault.com/questions/1052963/pacman-doesnt-work-in-docker-image
-      #
-      # In that case, apply a patch.
-      #
-      #   git apply docker/linux/x86_64/glibc.patch
-
       # You can specify MIRROR_COUNTRY to increase download speed
       docker build --build-arg RANKMIRROS=true --build-arg MIRROR_COUNTRY=FR,GB -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
       ```
+
    - Ubuntu 18.04 image
 
       ```
@@ -87,6 +84,7 @@ From now on, run commands at the project root if not specified otherwise.
 If the command finishes successfully, required files will be installed to your host machine.
 
 ### Arch Linux
+
 If you are using another disribution, please replace some of the commands.
 
 **ATTENTION!** If your GNU libc version in the target machine is compatible with it in the container, always prefer [Docker](#docker).
@@ -159,10 +157,10 @@ If you are using another disribution, please replace some of the commands.
 
 1. Run [build command](#build-command)
 
-
 ## macOS
 
 ### Intel Mac
+
 1. Install [Homebrew](https://brew.sh)
 
 1. Install OpenCV 3.
@@ -209,8 +207,6 @@ If you are using another disribution, please replace some of the commands.
 
 ### M1 Mac
 
-
-### Intel Mac
 1. Install [Homebrew](https://brew.sh)
 
 1. Install OpenCV 3.
@@ -271,6 +267,7 @@ If you are using another disribution, please replace some of the commands.
 ## Windows
 
 ### Docker Windows Container
+
 **ATTENTION!** Hyper-V backend is required (that is, Windows 10 Home is not supported).
 
 1. Install [Docker Desktop](https://docs.docker.com/desktop/windows/install/)
@@ -300,7 +297,7 @@ If you are using another disribution, please replace some of the commands.
 
 1. (For Android, Experimental) Apply a patch to bazel.
 
-   Note that you can also make use of Linux containers to build libraries for Android.
+   Note that you can also make use of [Linux containers](#docker-linux-container) to build libraries for Android.
 
    ```bat
    Rem Run inside the container
@@ -316,12 +313,15 @@ If you are using another disribution, please replace some of the commands.
 
 1. Run [build command](#build-command) inside the container
    ```bat
-   python build.py build --desktop cpu --opencv cmake -v
+   python build.py build --desktop cpu --opencv cmake -vv
+   Rem or if you'd like to link OpenCV dynamically
+   python build.py build --desktop cpu --include_opencv_libs -vv
    ```
 
 If the command finishes successfully, required files will be installed to your host machine.
 
 ### Docker Linux Container
+
 **ATTENTION!** This can be used only to build libraries for **Android** and you cannot build libraries for Windows.
 
 1. Install [Docker Desktop](https://docs.docker.com/desktop/windows/install/)
@@ -350,6 +350,7 @@ If the command finishes successfully, required files will be installed to your h
    ```
 
 1. Run [build command](#build-command) inside the container
+
    ```sh
    python build.py build --android arm64 -vv
    ```
