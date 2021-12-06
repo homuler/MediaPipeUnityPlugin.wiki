@@ -2,7 +2,9 @@ This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `
 Note that the libraries that can be built differ depending on your environment.
 
 # Supported Platforms
-|    Target Platform     | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
+Build environment x Target Platform Matrix
+
+|                        | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
 | :--------------------: | :----: | :------------: | :------------: | :-----------: | :--------------: | :-----: | :-: | :---: |
 | Linux (AMD64)          |   ✅   |      ✅        |                |               |                  |   ✅    |     |       |
 | Intel Mac              |   ✅   |                |       ✅       |               |                  |   ✅    | ✅  |       |
@@ -15,17 +17,20 @@ From now on, run commands at the project root if not specified otherwise.
 
 - [Linux](#linux)
    - [Docker](#docker)
-   - [Host](#host)
+   - [Arch Linux](#arch-linux)
 - [macOS](#macos)
    - [Intel Mac](#intel-mac)
    - [M1 Mac](#m1-mac)
+- [Windows](#windows)
+   - [Docker Windows Container](#docker-windows-container)
+   - [Docker Linux Container](#docker-linux-container)
+   - [Windows 10](#windows-10)
 
 ## Linux
 
-**ATTENTION!**: If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
-For the same reason, if your host OS is Ubuntu 18.04, you cannot use Docker *2, whose images are based on Arch Linux or Ubuntu 20.04.
+**ATTENTION!** If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
 
-*2 Of course you can still use Docker, but you need to write `Dockerfile` by yourself.
+*2 You can still use Docker, but you need to write `Dockerfile` by yourself.
 
 ### Docker
 
@@ -35,7 +40,7 @@ For the same reason, if your host OS is Ubuntu 18.04, you cannot use Docker *2, 
 
 1. Build a Docker image
 
-   There are two Dockerfiles, based on Arch Linux and Ubuntu 20.04 images respectively, so use whichever you prefer.
+   There are two Dockerfiles, based on Arch Linux and Ubuntu 18.04 images respectively, so use whichever you prefer.
 
    - Arch Linux image
 
@@ -52,7 +57,7 @@ For the same reason, if your host OS is Ubuntu 18.04, you cannot use Docker *2, 
       # You can specify MIRROR_COUNTRY to increase download speed
       docker build --build-arg RANKMIRROS=true --build-arg MIRROR_COUNTRY=FR,GB -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
       ```
-   - Ubuntu 20.04 image
+   - Ubuntu 18.04 image
 
       ```
       docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile.ubuntu
@@ -81,83 +86,79 @@ For the same reason, if your host OS is Ubuntu 18.04, you cannot use Docker *2, 
 
 If the command finishes successfully, required files will be installed to your host machine.
 
-### Host
+### Arch Linux
+If you are using another disribution, please replace some of the commands.
 
-If your GNU libc version in the target machine is compatible with it in the container, always use [Docker](#docker).\
-Otherwise, please go on.
+**ATTENTION!** If your GNU libc version in the target machine is compatible with it in the container, always prefer [Docker](#docker).
+
+1. Install [yay](https://github.com/Jguer/yay)
+
+   ```sh
+   # Run under your favorite directory
+
+   pacman -S --needed git base-devel
+   git clone https://aur.archlinux.org/yay.git
+   cd yay
+   makepkg -si
+   ```
+
+1. Install required packages
+
+   ```sh
+   yay -Sy unzip mesa npm
+   ```
+
+   It is recommended to configure `npm` here (cf. https://docs.npmjs.com/cli/v8/configuring-npm/npmrc#files)
+
+   ```txt
+   # ~/.npmrc
+   prefix = ${HOME}/.npm-packages
+   ```
+
+   ```txt
+   # ~/.bash_profile
+   export PATH=${HOME}/.npm-packages/bin:${PATH}
+   ```
 
 1. (Optional) If you'd like to link OpenCV dynamically, install OpenCV.
 
    Skip this step if you want to link OpenCV statically.
 
-   By default, it is assumed that OpenCV 3 is installed under `/usr/lib` (e.g. `/usr/lib/libopencv_core.so`).\
-   If your version or path is different, you need to edit [third_party/opencv_linux.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_linux.BUILD) and [WORKSPACE](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/WORKSPACE).
-
-   - Installation path is different
-
-      If you use Ubuntu, probably OpenCV's shared libraries is installed under `/usr/lib/x86_64-linux-gnu/`.
-      In this case, your `WORKSPACE` file would be like this:
-
-      ```starlark
-      new_local_repository(
-          name = "linux_opencv",
-          build_file = "@//third_party:opencv_linux.BUILD",
-          path = "/usr/lib/x86_64-linux-gnu",
-      )
-      ```
-
-   - OpenCV 4
-
-      Edit `third_party/opencv_linux.BUILD` like this.
-
-      ```starlark
-      cc_library(
-          name = "opencv",
-          ...
-          hdrs = glob([
-              # For OpenCV 3.x
-              # "include/opencv2/**/*.h*",
-              # For OpenCV 4.x
-              "include/opencv4/opencv2/**/*.h*",
-          ]),
-          includes = [
-              # For OpenCV 3.x
-              # "include/",
-              # For OpenCV 4.x
-              "include/opencv4/",
-          ],
-          ...
-     )
-     ```
-
-1. Install [Bazelisk](https://github.com/bazelbuild/bazelisk#installation) and [NuGet](https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#nugetexe-cli), and ensure you can run them.
-
    ```sh
-   bazel --version
-   nuget
+   yay -S opencv3-opt
    ```
 
-1. Install Python
+   By default, it is assumed that OpenCV 3 is installed under `/usr` (e.g. `/usr/lib/libopencv_core.so`).\
+   `opencv3-opt` will install OpenCV 3 to `/opt/opencv3`, so you need to edit [WORKSPACE](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/WORKSPACE).
 
-   If your Python version is **not 3.9.x**, install it here in your favorite way.
-   
+   ```starlark
+   # WORKSPACE
+   new_local_repository(
+       name = "linux_opencv",
+       build_file = "@//third_party:opencv_linux.BUILD",
+       path = "/opt/opencv3",
+   )
+   ```
+
+   Notes: If you'd like to use OpenCV 4, you need to edit [third_party/opencv_linux.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_linux.BUILD), too.
+
+1. Install [Bazelisk](https://github.com/bazelbuild/bazelisk#installation) and [NuGet](https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#nugetexe-cli)
+
    ```sh
-   python --version
-   # Python 3.9.x
+   npm install -g bazelisk
+   yay -S nuget
    ```
 
 1. Install numpy
 
    ```sh
    pip install numpy --user
-
-   # or
-   # pip3 install numpy --user
    ```
 
 1. (For Android) [Install Android SDK and Android NDK](#android-configuration)
 
 1. Run [build command](#build-command)
+
 
 ## macOS
 
