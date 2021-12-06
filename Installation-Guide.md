@@ -16,6 +16,9 @@ From now on, run commands at the project root if not specified otherwise.
 - [Linux](#linux)
    - [Docker](#docker)
    - [Host](#host)
+- [macOS](#macos)
+   - [Intel Mac](#intel-mac)
+   - [M1 Mac](#m1-mac)
 
 ## Linux
 
@@ -83,7 +86,8 @@ If the command finishes successfully, required files will be installed to your h
 If your GNU libc version in the target machine is compatible with it in the container, always use [Docker](#docker).\
 Otherwise, please go on.
 
-1. (Optional) If you'd like to link OpenCV dynamically, install OpenCV.\
+1. (Optional) If you'd like to link OpenCV dynamically, install OpenCV.
+
    Skip this step if you want to link OpenCV statically.
 
    By default, it is assumed that OpenCV 3 is installed under `/usr/lib` (e.g. `/usr/lib/libopencv_core.so`).\
@@ -261,6 +265,150 @@ Otherwise, please go on.
 1. (For Android) [Install Android SDK and Android NDK](#android-configuration)
 
 1. Run [build command](#build-command)
+
+
+## Windows
+
+### Windows 10 Pro
+
+1. Install [Docker Desktop](https://docs.docker.com/desktop/windows/install/)
+
+1. Switch to Windows Containers
+
+1. Build a Docker image
+
+   ```bat
+   docker build -t mediapipe_unity:windows . -f docker/windows/x86_64/Dockerfile
+   ```
+
+   This process will hang when MSYS2 is being installed.\
+   If this issue occurs, remove `C:\ProgramData\Docker\tmp\hcs*\Files\$Recycle.Bin\` manually (hcs\* is random name).\
+   cf. https://github.com/docker/for-win/issues/8910
+
+1. Run a Docker container
+
+   ```bat
+   Rem Run with `Packages` directory mounted to the container
+   Rem Specify `--cpus` and `--memory` options according to your machine.
+   docker run --cpus=8 --memory=12g ^
+       --mount type=bind,src=%CD%\Packages,dst=C:\mediapipe\Packages ^
+       --mount type=bind,src=%CD%\Assets,dst=C:\mediapipe\Assets ^
+       -it mediapipe_unity:windows
+   ```
+
+1. (For Android, Experimental) Apply a patch to bazel.
+
+   Note that you can also make use of Linux containers to build libraries for Android.
+
+   ```bat
+   Rem Run inside the container
+
+   git clone https://github.com/bazelbuild/bazel.git C:\bazel
+   cd C:\bazel
+   git checkout 4.2.1
+   git apply ..\mediapipe\third_party\bazel_android_fixes.diff
+   bazel --output_user_root=C:\_bzl build //src:bazel.exe
+   cp bazel-bin\src\bazel.exe C:\bin
+   cd C:\mediapipe
+   ```
+
+1. Run [build command](#build-command) inside the container
+   ```bat
+   python build.py build --desktop cpu --opencv cmake -v
+   ```
+
+If the command finishes successfully, required files will be installed to your host machine.
+
+
+### Windows 10 Home
+#### Desktop/UnityEditor
+
+1. Install [MSYS2](https://www.msys2.org/) and edit the `%PATH%` environment variable.
+
+   If MSYS2 is installed to `C:\msys64`, add `C:\msys64\usr\bin` to your `%PATH%` environment variable.
+
+1. Install necessary packages
+
+   ```sh
+   pacman -S git patch unzip
+   ```
+
+1. Follow [mediapipe's installation guide](https://google.github.io/mediapipe/getting_started/install.html#installing-on-windows) and
+   install MSYS2, Python, Visual C++ Build Tools 2019, WinSDK and Bazel (step1 ~ step6).
+
+1. Install Python 3.9.x and allow the executable to edit the `%PATH%` environment variable.
+
+   Download Python Windows executable from https://www.python.org/downloads/windows/ and install.
+
+1. (Optional) If you'd like to link OpenCV dynamically, install OpenCV.
+
+   You can skip this step if you want to link OpenCV statically.
+
+   By default, it is assumed that OpenCV 3.4.16 is installed under `C:\opencv`.\
+   If your version or path is different, please edit [third_party/opencv_windows.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_windows.BUILD) and [WORKSPACE](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/WORKSPACE).
+
+1. Install [Bazelisk](https://github.com/bazelbuild/bazelisk#installation) and [NuGet](https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#nugetexe-cli), and ensure you can run them.
+
+   ```sh
+   bazel --version
+   nuget
+   ```
+
+1. Install numpy
+
+   ```bat
+   pip install numpy --user
+   ```
+
+1. Set `PYTHON_BIN_PATH`
+
+   ```bat
+   set PYTHON_BIN_PATH=C:\path\to\python.exe
+   ```
+
+   When the path includes space characters (e.g. `C:\Program Files\Python39\python.exe`), it's reported that build command will fail.\
+   In that case, install python to another directory as a workaround (it's unnecessary to set the path to `%PATH%`, but don't forget to install numpy for the new Python).
+
+1. Run [build command](#build-command)
+   ```bat
+   python build.py build --desktop cpu --opencv=cmake -v
+   Rem or if you'd like to use local OpenCV
+   python build.py build --desktop cpu --include_opencv_libs -v
+   ```
+
+#### Android
+
+1. Switch to Linux containers
+
+   Note that you cannot build native libraries for Desktop with Linux containers.
+
+1. Build a Docker image
+
+   ```bat
+   Rem You may skip applying a patch depending on your machine settings.
+   Rem See https://serverfault.com/questions/1052963/pacman-doesnt-work-in-docker-image for more details.
+   git apply docker/linux/x86_64/pacman.patch
+
+   docker build -t mediapipe_unity:linux . -f docker/linux/x86_64/Dockerfile
+   ```
+
+1. Run a Docker container
+
+   ```bat
+   Rem Run with `Packages` directory mounted to the container
+   Rem Specify `--cpus` and `--memory` options according to your machine.
+   docker run --cpus=16 --memory=8g ^
+       --mount type=bind,src=%CD%\Packages,dst=/home/mediapipe/Packages ^
+       --mount type=bind,src=%CD%\Assets,dst=/home/mediapipe/Assets ^
+       -it mediapipe_unity:linux
+   ```
+
+1. Run [build command](#build-command) inside the container
+   ```sh
+   python build.py build --android arm64 -v
+   ```
+
+If the command finishes successfully, required files will be installed to your host machine.
 
 
 # Android Configuration
