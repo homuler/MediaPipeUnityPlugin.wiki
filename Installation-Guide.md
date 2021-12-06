@@ -642,3 +642,11 @@ If the output is like `/Library/Developer/CommandLineTools`, then run the follow
 sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
 python3 build.py clean
 ```
+
+## AttributeError: module 'argparse' has no attribute 'BooleanOptionalAction'
+
+Install Python 3.9.x
+
+## SyntaxError: invalid syntax
+
+Install Python 3.9.x
