@@ -3,8 +3,6 @@ Note that the libraries that can be built differ depending on your environment.
 
 # Supported Platforms
 
-Build environment x Target Platform Matrix
-
 |                        | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
 | :--------------------: | :----: | :------------: | :------------: | :-----------: | :--------------: | :-----: | :-: | :---: |
 | Linux (AMD64)          |   ✅   |      ✅        |                |               |                  |   ✅    |     |       |
