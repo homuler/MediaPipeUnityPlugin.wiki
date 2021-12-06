@@ -535,7 +535,9 @@ python build.py uninstall
 
 # Known Issues
 
-## macOS
+1. (iOS) When building native libraries for iOS, OpenCV must be installed to your Mac.
+
+   To be precise, `/usr/local/opt/opencv@3` (Intel Mac) or `/opt/homebrew/opt/opencv@3` directory must exist (even if it's empty).
 
 # FAQ
 
@@ -567,8 +569,76 @@ According to my rule of thumb, it is better to adjust the parameters as follows 
    docker run --cpus=16 --memory=8g -it mediapipe_unity:windows
    ```
 
-## How to reduce the plugin size
+## How to reduce the plugin size?
 
-See [Build Command](#build-command).
+Strip symbols from native libraries. See [Build Command](#build-command) for more details.
 
 # Troubleshooting
+
+## DllNotFoundException
+
+This error can occur for a variety of reasons, so it is necessary to isolate the cause.
+
+1. Native libraries are not built yet
+
+   If native libraries (`libmediapipe_c.{so,dylib,dll} / mediapipe_android.aar / MediaPipeUnity.Framework`) are not built yet, this error can occur because Unity cannot load them.
+
+   If they don't exist under `Packages/com.github.homuler.mediapipe/Runtime/Plugins`, run [build command](#build-command) first, and make sure that the command finishes successfully.
+
+1. Native libraries are incompatible with your device
+
+   1. Libraries built on Linux machines won't work on your Windows machine (see [Supported Platforms](#supported-platforms)).
+   1. If it occurs on your Android device, maybe
+      - architecture is wrong (`--android armv7`) or
+      - API Level is not compatible (see [Android Configuration](#android-configuration))
+
+1. Dependent libraries are not linked
+
+   This error typically also occurs when OpenCV is incorrectly configured.
+   See `opencv_linux.BUILD` / `opencv_windows.BUILD` and check if the path is correct (if not, edit the BUILD file).\
+   You can also build and link OpenCV statically with `--opencv cmake` option instead.
+
+   **Tips**\
+   In this case, when you check on [Load on startup](https://docs.unity3d.com/Manual/PluginInspector.html) and click `Apply` button, error logs like the following will be output.
+
+   ```txt
+   Plugins: Couldn't open Packages/com.github.homuler.mediapipe/Runtime/Plugins/libmediapipe_c.so, error:  Packages/com.github.homuler.mediapipe/Runtime/Plugins/libmediapipe_c.so: undefined symbol: _ZN2cv8fastFreeEPv
+   ```
+
+1. Dependent libraries do not exist
+
+   When you build an app and copy to another machine, you need to bundle dependent libraries with it.
+
+   For example, when you build `libmediapipe_c.so` with `--opencv local`, OpenCV is dynamically linked to `libmediapipe_c.so`.\
+   To use this on another machine, OpenCV must be installed to the machine too.\
+   In this case, the recommended way is to build `libmediapipe_c.so` with `--opencv cmake` (or bundle OpenCV with your app).
+
+   If you are unsure of the cause, try checking the dependent libraries using such as `ldd` command.
+
+1. Dependent libraries are not loaded
+
+   On Windows, when you're using local OpenCV (i.e. `--opencv local`), `opencv_3416world.dll` must be loaded **before** `libmediapipe_c.so`.\
+   Unfortunately, currently no easy way to do this is known.\
+   As a workaround, try loading both `opencv_3416world.dll` and `libmediapipe_c.dll` on startup.
+
+   ![load-on-startup](https://user-images.githubusercontent.com/4690128/135591282-8a2011b1-9ae8-4a6a-a5fb-cc3a21f1125f.png)
+
+   `DllNotFoundException` will be thrown even after restarting UnityEditor, but you can ignore it safely if everything else is going well.\
+   If you still cannot run sample scenes, the cause is probably something else.
+
+## cc_toolchain_suite '@local_config_cc//:toolchain' does not contain a toolchain for cpu 'ios_arm64'
+
+This error means bazel could not find Xcode on your machine.\
+If you've installed Xcode, check its path.
+
+```sh
+xcode-select --path
+```
+
+If the output is like `/Library/Developer/CommandLineTools`, then run the following command and try again.
+
+```sh
+# Change the path to suit your environment
+sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+python3 build.py clean
+```
