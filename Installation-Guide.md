@@ -484,7 +484,54 @@ If you use Window 10 Pro, go to [Docker Windows Container](#docker-windows-conta
    )
    ```
 
-# Build Command
+# Build Script Overview
+
+## Build Command
+
+This command will build and install required files (native libraries, model files, C# scripts).\
+Run `python build.py build --help` for more details.
+
+```sh
+# Build for Desktop with GPU enabled (Linux only).
+python build.py build --desktop gpu -vv
+
+# If you've not installed OpenCV locally, you need to build OpenCV from sources for Desktop.
+python build.py build --desktop gpu --opencv cmake -vv
+
+# Build for Desktop with GPU disabled.
+# On Windows, you need to copy OpenCV shared libraries (i.e. `opencv_world3416.dll`) to `Packages` as follows.
+python build.py build --desktop cpu --include_opencv_libs -vv
+
+# Build for Desktop, Android, and iOS
+python build.py build --desktop cpu --android arm64 --ios arm64 -vv
+```
+
+You can also specify compilation mode and linker options.
+
+```sh
+# Build with debug symbols.
+python build.py build -c dbg --android arm64 -vv
+
+# Omit all symbol information.
+# This can significantly reduce the library size.
+python build.py build --android --linkopt=-s -vv
+```
+
+## Clean Command
+
+This command will clean cache directories.
+
+```sh
+python build.py clean
+```
+
+## Uninstall Command
+
+This command will remove installed files.
+
+```sh
+python build.py uninstall
+```
 
 # Known Issues
 
@@ -519,5 +566,9 @@ According to my rule of thumb, it is better to adjust the parameters as follows 
    ```bat
    docker run --cpus=16 --memory=8g -it mediapipe_unity:windows
    ```
+
+## How to reduce the plugin size
+
+See [Build Command](#build-command).
 
 # Troubleshooting
