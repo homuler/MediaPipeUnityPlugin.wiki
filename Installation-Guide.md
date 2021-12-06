@@ -5,14 +5,16 @@ Note that the libraries that can be built differ depending on your environment.
 
 **ATTENTION!** GPU mode is not supported on macOS and Windows.
 
-|                        | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
-| :--------------------: | :----: | :------------: | :------------: | :-----------: | :--------------: | :-----: | :-: | :---: |
-| Linux (AMD64)          |   ✅   |      ✅        |                |               |                  |   ✅    |     |       |
-| Intel Mac              |   ✅   |                |       ✅       |               |                  |   ✅    | ✅  |       |
-| M1 Mac                 |   ✅   |                |                |      ✅       |                  |   ✅    | ✅  |       |
-| Windows 10 (AMD64) *1  |   ✅   |      ✅        |                |               |        ✅        |   ✅    |     |       |
+|                          | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
+| :----------------------: | :----: | :------------: | :------------: | :-----------: | :--------------: | :-----: | :-: | :---: |
+| Linux (AMD64) *1         |   ✅   |      ✅        |                |               |                  |   ✅    |     |       |
+| Intel Mac                |   ✅   |                |       ✅       |               |                  |   ✅    | ✅  |       |
+| M1 Mac                   |   ✅   |                |                |      ✅       |                  |   ✅    | ✅  |       |
+| Windows 10 (AMD64) *2 *3 |   ✅   |      ✅        |                |               |        ✅        |   ✅    |     |       |
 
-*1 Windows 11 will be OK, too.
+*1 Tested on Arch Linux\
+*2 Windows 11 will be also OK.\
+*3 Running MediaPipe on Windows is [experimental](https://google.github.io/mediapipe/getting_started/install.html#installing-on-windows).
 
 From now on, run commands at the project root if not specified otherwise.
 
