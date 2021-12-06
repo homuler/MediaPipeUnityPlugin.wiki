@@ -3,7 +3,7 @@ Note that the libraries that can be built differ depending on your environment.
 
 # Prerequisites
 
-If you don't use Docker, below commands/tools/libraries are required.
+If Docker is not available, below commands/tools/libraries are required.
 
 - Python >= 3.9.0, < 3.10.0
 - Bazel >= 3.7.2 (tested against 4.2.1)
