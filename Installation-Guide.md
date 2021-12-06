@@ -269,7 +269,7 @@ Otherwise, please go on.
 
 ## Windows
 
-### Windows 10 Pro
+### Docker Windows Container
 
 1. Install [Docker Desktop](https://docs.docker.com/desktop/windows/install/)
 
@@ -319,68 +319,12 @@ Otherwise, please go on.
 
 If the command finishes successfully, required files will be installed to your host machine.
 
+### Docker Linux Container
+**ATTENTION!** This can be used only to build libraries for **Android** and you cannot build libraries for Windows.
 
-### Windows 10 Home
-#### Desktop/UnityEditor
-
-1. Install [MSYS2](https://www.msys2.org/) and edit the `%PATH%` environment variable.
-
-   If MSYS2 is installed to `C:\msys64`, add `C:\msys64\usr\bin` to your `%PATH%` environment variable.
-
-1. Install necessary packages
-
-   ```sh
-   pacman -S git patch unzip
-   ```
-
-1. Follow [mediapipe's installation guide](https://google.github.io/mediapipe/getting_started/install.html#installing-on-windows) and
-   install MSYS2, Python, Visual C++ Build Tools 2019, WinSDK and Bazel (step1 ~ step6).
-
-1. Install Python 3.9.x and allow the executable to edit the `%PATH%` environment variable.
-
-   Download Python Windows executable from https://www.python.org/downloads/windows/ and install.
-
-1. (Optional) If you'd like to link OpenCV dynamically, install OpenCV.
-
-   You can skip this step if you want to link OpenCV statically.
-
-   By default, it is assumed that OpenCV 3.4.16 is installed under `C:\opencv`.\
-   If your version or path is different, please edit [third_party/opencv_windows.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_windows.BUILD) and [WORKSPACE](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/WORKSPACE).
-
-1. Install [Bazelisk](https://github.com/bazelbuild/bazelisk#installation) and [NuGet](https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#nugetexe-cli), and ensure you can run them.
-
-   ```sh
-   bazel --version
-   nuget
-   ```
-
-1. Install numpy
-
-   ```bat
-   pip install numpy --user
-   ```
-
-1. Set `PYTHON_BIN_PATH`
-
-   ```bat
-   set PYTHON_BIN_PATH=C:\path\to\python.exe
-   ```
-
-   When the path includes space characters (e.g. `C:\Program Files\Python39\python.exe`), it's reported that build command will fail.\
-   In that case, install python to another directory as a workaround (it's unnecessary to set the path to `%PATH%`, but don't forget to install numpy for the new Python).
-
-1. Run [build command](#build-command)
-   ```bat
-   python build.py build --desktop cpu --opencv=cmake -v
-   Rem or if you'd like to use local OpenCV
-   python build.py build --desktop cpu --include_opencv_libs -v
-   ```
-
-#### Android
+1. Install [Docker Desktop](https://docs.docker.com/desktop/windows/install/)
 
 1. Switch to Linux containers
-
-   Note that you cannot build native libraries for Desktop with Linux containers.
 
 1. Build a Docker image
 
@@ -405,11 +349,86 @@ If the command finishes successfully, required files will be installed to your h
 
 1. Run [build command](#build-command) inside the container
    ```sh
-   python build.py build --android arm64 -v
+   python build.py build --android arm64 -vv
    ```
 
 If the command finishes successfully, required files will be installed to your host machine.
 
+
+### Windows 10
+**ATTENTION!**  You cannot build libraries for **Android** with the following steps.
+
+1. Install [MSYS2](https://www.msys2.org/) and edit the `%PATH%` environment variable.
+
+   If MSYS2 is installed to `C:\msys64`, add `C:\msys64\usr\bin` to your `%PATH%` environment variable.
+
+1. Install necessary packages
+
+   ```sh
+   pacman -S git patch unzip
+   ```
+
+1. Install Python 3.9.x and allow the executable to edit the `%PATH%` environment variable.
+
+   Download Python Windows executable from https://www.python.org/downloads/windows/ and install.
+
+1. Install Visual C++ Build Tools 2019 and WinSDK
+
+   1. Download Build Tools from https://visualstudio.microsoft.com/visual-cpp-build-tools/ and run Visual Studio Installer.
+
+   1. Select `Desktop development with C++` and install it.
+
+   ![Visual Studio Installer](https://user-images.githubusercontent.com/4690128/144782083-7320741b-3ca4-4442-95ae-40421c7725ae.png)
+
+1. Install [Bazel](https://docs.bazel.build/versions/main/install-windows.html) or [Bazelisk](https://docs.bazel.build/versions/main/install-bazelisk.html) and add the location of the Bazel executable to the `%PATH%` environment variable.
+
+   If you use Bazelisk, save the binary as `bazel.exe`.
+
+1. (Optional) Set Bazel variables.
+
+   If you have installed multiple Visual Studios or Win SDKs, set environment variables here.\
+   Learn more details about [“Build on Windows”](https://docs.bazel.build/versions/main/windows.html#build-on-windows) in the Bazel official documentation.
+
+   ```bat
+   Rem Please find the exact paths and version numbers from your local version.
+
+   set BAZEL_VS=C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools
+   set BAZEL_VC=C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC
+   set BAZEL_VC_FULL_VERSION=<Your local VC version>
+   set BAZEL_WINSDK_FULL_VERSION=<Your local WinSDK version>
+   ```
+
+1. (Optional) If you'd like to link OpenCV dynamically, install OpenCV.
+
+   You can skip this step if you want to link OpenCV statically.
+
+   By default, it is assumed that OpenCV 3.4.16 is installed under `C:\opencv`.\
+   If your version or path is different, please edit [third_party/opencv_windows.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_windows.BUILD) and [WORKSPACE](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/WORKSPACE).
+
+1. Install [NuGet](https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#nugetexe-cli), and add the location of the NuGet executable to the `%PATH%` environment variable.
+
+   ```bat
+   nuget
+   ```
+
+1. Install numpy
+
+   ```bat
+   pip install numpy --user
+   ```
+
+1. Set `PYTHON_BIN_PATH`
+
+   ```bat
+   set PYTHON_BIN_PATH=C:\path\to\python.exe
+   ```
+
+1. Run [build command](#build-command)
+   ```bat
+   python build.py build --desktop cpu --opencv=cmake -v
+   Rem or if you'd like to use local OpenCV
+   python build.py build --desktop cpu --include_opencv_libs -v
+   ```
 
 # Android Configuration
 
