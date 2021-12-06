@@ -1,6 +1,15 @@
 This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `Google.Protobuf.dll`, etc), so you need to build them first.\
 Note that the libraries that can be built differ depending on your environment.
 
+# Prerequisites
+
+If you don't use Docker, below commands/tools/libraries are required.
+
+- Python >= 3.9.0, < 3.10.0
+- Bazel >= 3.7.2 (tested against 4.2.1)
+- GCC/G++ >= 8.0.0 (Linux, macOS)
+- [NuGet](https://docs.microsoft.com/en-us/nuget/reference/nuget-exe-cli-reference)
+
 # Supported Platforms
 
 **ATTENTION!** GPU mode is not supported on macOS and Windows.
