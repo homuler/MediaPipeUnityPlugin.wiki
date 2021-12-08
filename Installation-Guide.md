@@ -2,23 +2,23 @@ This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `
 
 > :warning: libraries that can be built differ depending on your environment.
 
-### Supported Platforms
+# Supported Platforms
 
 > :warning: GPU mode is not supported on macOS and Windows.
 
 |                             |       Editor       |   Linux (x86_64)   |   macOS (x86_64)   |   macOS (ARM64)    |  Windows (x86_64)  |      Android       |        iOS         | WebGL |
 | :-------------------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :---: |
-|     Linux (AMD64) [^1]      | :heavy_check_mark: | :heavy_check_mark: |                    |                    |                    | :heavy_check_mark: |                    |       |
+|     Linux (AMD64) *1      | :heavy_check_mark: | :heavy_check_mark: |                    |                    |                    | :heavy_check_mark: |                    |       |
 |          Intel Mac          | :heavy_check_mark: |                    | :heavy_check_mark: |                    |                    | :heavy_check_mark: | :heavy_check_mark: |       |
-|         M1 Mac [^2]         | :heavy_check_mark: |                    |                    | :heavy_check_mark: |                    | :heavy_check_mark: | :heavy_check_mark: |       |
-| Windows 10 (AMD64) [^3][^4] | :heavy_check_mark: | :heavy_check_mark: |                    |                    | :heavy_check_mark: | :heavy_check_mark: |                    |       |
+|         M1 Mac *2         | :heavy_check_mark: |                    |                    | :heavy_check_mark: |                    | :heavy_check_mark: | :heavy_check_mark: |       |
+| Windows 10 (AMD64) *3 *4 | :heavy_check_mark: | :heavy_check_mark: |                    |                    | :heavy_check_mark: | :heavy_check_mark: |                    |       |
 
-[^1]: Tested on Arch Linux.
-[^2]: Experimental, because MediaPipe does not support M1 Mac.
-[^3]: Windows 11 will be also OK.
-[^4]: Running MediaPipe on Windows is [experimental](https://google.github.io/mediapipe/getting_started/install.html#installing-on-windows).
+*1: Tested on Arch Linux.\
+*2: Experimental, because MediaPipe does not support M1 Mac.\
+*3: Windows 11 will be also OK.\
+*4: Running MediaPipe on Windows is [experimental](https://google.github.io/mediapipe/getting_started/install.html#installing-on-windows).
 
-### Prerequisites
+## Prerequisites
 
 If Docker is not available, below commands/tools/libraries are required.
 
@@ -31,20 +31,14 @@ Please go to the article for each OS for more details.
 
 > :bell: Run commands at the project root if not specified otherwise.
 
-<details>
-<summary>Linux</summary>
-
-### Linux
+## Linux
 
 > :warning: If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
-> For the same reason, if your target machine's GNU libc version is less than 2.27, you cannot use Docker[^5].
+> For the same reason, if your target machine's GNU libc version is less than 2.27, you cannot use Docker *5.
 
-[^5]: You can still use Docker, but you need to write `Dockerfile` by yourself.
+*5: You can still use Docker, but you need to write `Dockerfile` by yourself.
 
-- [Docker](#docker)
-- [Arch Linux](#arch-linux)
-
-#### Docker
+### Docker
 
 1. Install Docker
 
@@ -93,7 +87,7 @@ Please go to the article for each OS for more details.
 
 If the command finishes successfully, required files will be installed to your host machine.
 
-#### Arch Linux
+### Arch Linux
 
 If you are using another disribution, please replace some of the commands.
 
@@ -167,17 +161,9 @@ If you are using another disribution, please replace some of the commands.
 
 1. Run [build command](#build-command)
 
-</details>
+## macOS
 
-<details>
-<summary>macOS</summary>
-
-### macOS
-
-- [Intel Mac](#intel-mac)
-- [M1 Mac (Experimental)](#m1-mac)
-
-#### Intel Mac
+### Intel Mac
 
 1. Install [Homebrew](https://brew.sh)
 
@@ -283,18 +269,9 @@ If you are using another disribution, please replace some of the commands.
 
 1. Run [build command](#build-command)
 
-</details>
+## Windows
 
-<details>
-<summary>Windows</summary>
-
-### Windows
-
-- [Docker Windows Container](#docker-windows-container)
-- [Docker Linux Container](#docker-linux-container)
-- [Windows 10](#windows-10)
-
-#### Docker Windows Container
+### Docker Windows Container
 
 > :warning: Hyper-V backend is required (that is, Windows 10 Home is not supported).
 
@@ -349,7 +326,7 @@ If you are using another disribution, please replace some of the commands.
 
 If the command finishes successfully, required files will be installed to your host machine.
 
-#### Docker Linux Container
+### Docker Linux Container
 
 > :warning: This can be used only to build libraries for _Android_ and you cannot build libraries for _Windows_.
 
@@ -386,7 +363,7 @@ If the command finishes successfully, required files will be installed to your h
 
 If the command finishes successfully, required files will be installed to your host machine.
 
-#### Windows 10
+### Windows 10
 
 > :warning: You cannot build libraries for _Android_ with the following steps.
 > If you use Window 10 Pro, go to [Docker Windows Container](#docker-windows-container).
@@ -466,9 +443,7 @@ If the command finishes successfully, required files will be installed to your h
    python build.py build --desktop cpu --include_opencv_libs -v
    ```
 
-</details>
-
-### Android Configuration
+## Android Configuration
 
 1. Install [Android Studio](https://developer.android.com/studio/install)
 
@@ -522,7 +497,7 @@ If the command finishes successfully, required files will be installed to your h
    )
    ```
 
-## :hammer_and_wrench: Build
+# :hammer_and_wrench: Build
 
 `build.py` supports the following commands.
 
@@ -532,7 +507,7 @@ If the command finishes successfully, required files will be installed to your h
 |   `clean`   |             Clean cache directories (`build`, `bazel-*`)              |
 | `uninstall` |                         Remove install files                          |
 
-### Build Command
+## Build Command
 
 Run `python build.py build --help` for more details.
 
