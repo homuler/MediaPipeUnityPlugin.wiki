@@ -31,6 +31,17 @@ Please go to the article for each OS for more details.
 
 > :bell: Run commands at the project root if not specified otherwise.
 
+- [Linux](#linux)
+   - [Docker](#docker)
+   - [Arch Linux](#arch-linux)
+- [macOS](#macos)
+   - [Intel Mac](#intel-mac)
+   - [M1 Mac](#m1-mac)
+- [Windows](#windows)
+   - [Docker Windows Container](#docker-windows-container)
+   - [Docker Linux Container](#docker-linux-container)
+   - [Windows 10](#windows-10)
+
 ## Linux
 
 > :warning: If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
@@ -209,7 +220,7 @@ If you are using another disribution, please replace some of the commands.
 
 1. Run [build command](#build-command)
 
-#### M1 Mac
+### M1 Mac
 
 > :warning: use UnityEditor (Apple silicon) (>= 2021.2.2f1) to open the project.
 
@@ -497,7 +508,7 @@ If the command finishes successfully, required files will be installed to your h
    )
    ```
 
-# :hammer_and_wrench: Build
+# Build
 
 `build.py` supports the following commands.
 
