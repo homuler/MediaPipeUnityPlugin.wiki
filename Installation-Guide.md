@@ -1,51 +1,50 @@
-This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `Google.Protobuf.dll`, etc), so you need to build them first.\
-Note that the libraries that can be built differ depending on your environment.
+This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `Google.Protobuf.dll`, etc), so you need to build them first.
 
-# Prerequisites
+> :warning: libraries that can be built differ depending on your environment.
+
+### Supported Platforms
+
+> :warning: GPU mode is not supported on macOS and Windows.
+
+|                             |       Editor       |   Linux (x86_64)   |   macOS (x86_64)   |   macOS (ARM64)    |  Windows (x86_64)  |      Android       |        iOS         | WebGL |
+| :-------------------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :---: |
+|     Linux (AMD64) [^1]      | :heavy_check_mark: | :heavy_check_mark: |                    |                    |                    | :heavy_check_mark: |                    |       |
+|          Intel Mac          | :heavy_check_mark: |                    | :heavy_check_mark: |                    |                    | :heavy_check_mark: | :heavy_check_mark: |       |
+|         M1 Mac [^2]         | :heavy_check_mark: |                    |                    | :heavy_check_mark: |                    | :heavy_check_mark: | :heavy_check_mark: |       |
+| Windows 10 (AMD64) [^3][^4] | :heavy_check_mark: | :heavy_check_mark: |                    |                    | :heavy_check_mark: | :heavy_check_mark: |                    |       |
+
+[^1]: Tested on Arch Linux.
+[^2]: Experimental, because MediaPipe does not support M1 Mac.
+[^3]: Windows 11 will be also OK.
+[^4]: Running MediaPipe on Windows is [experimental](https://google.github.io/mediapipe/getting_started/install.html#installing-on-windows).
+
+### Prerequisites
 
 If Docker is not available, below commands/tools/libraries are required.
 
 - Python >= 3.9.0, < 3.10.0
 - Bazel >= 3.7.2 (tested against 4.2.1)
 - GCC/G++ >= 8.0.0 (Linux, macOS)
-- [NuGet](https://docs.microsoft.com/en-us/nuget/reference/nuget-exe-cli-reference)
+- NuGet (tested against 5.10.0.7240)
 
-# Supported Platforms
+Please go to the article for each OS for more details.
 
-**ATTENTION!** GPU mode is not supported on macOS and Windows.
+> :bell: Run commands at the project root if not specified otherwise.
 
-|                          | Editor | Linux (x86_64) | macOS (x86_64) | macOS (ARM64) | Windows (x86_64) | Android | iOS | WebGL |
-| :----------------------: | :----: | :------------: | :------------: | :-----------: | :--------------: | :-----: | :-: | :---: |
-| Linux (AMD64) *1         |   ✅   |      ✅        |                |               |                  |   ✅    |     |       |
-| Intel Mac                |   ✅   |                |       ✅       |               |                  |   ✅    | ✅  |       |
-| M1 Mac                   |   ✅   |                |                |      ✅       |                  |   ✅    | ✅  |       |
-| Windows 10 (AMD64) *2 *3 |   ✅   |      ✅        |                |               |        ✅        |   ✅    |     |       |
+<details>
+<summary>Linux</summary>
 
-*1 Tested on Arch Linux\
-*2 Windows 11 will be also OK.\
-*3 Running MediaPipe on Windows is [experimental](https://google.github.io/mediapipe/getting_started/install.html#installing-on-windows).
+### Linux
 
-From now on, run commands at the project root if not specified otherwise.
+> :warning: If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
+> For the same reason, if your target machine's GNU libc version is less than 2.27, you cannot use Docker[^5].
 
-- [Linux](#linux)
-   - [Docker](#docker)
-   - [Arch Linux](#arch-linux)
-- [macOS](#macos)
-   - [Intel Mac](#intel-mac)
-   - [M1 Mac](#m1-mac)
-- [Windows](#windows)
-   - [Docker Windows Container](#docker-windows-container)
-   - [Docker Linux Container](#docker-linux-container)
-   - [Windows 10](#windows-10)
+[^5]: You can still use Docker, but you need to write `Dockerfile` by yourself.
 
-## Linux
+- [Docker](#docker)
+- [Arch Linux](#arch-linux)
 
-**ATTENTION!** If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
-For the same reason, if your target machine's GNU libc version is less than 2.27, you cannot use Docker *2.
-
-*2 You can still use Docker, but you need to write `Dockerfile` by yourself.
-
-### Docker
+#### Docker
 
 1. Install Docker
 
@@ -58,18 +57,18 @@ For the same reason, if your target machine's GNU libc version is less than 2.27
 
    - Arch Linux image
 
-      ```sh
-      docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
+     ```sh
+     docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
 
-      # You can specify MIRROR_COUNTRY to increase download speed
-      docker build --build-arg RANKMIRROS=true --build-arg MIRROR_COUNTRY=FR,GB -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
-      ```
+     # You can specify MIRROR_COUNTRY to increase download speed
+     docker build --build-arg RANKMIRROS=true --build-arg MIRROR_COUNTRY=FR,GB -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
+     ```
 
    - Ubuntu 18.04 image
 
-      ```
-      docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile.ubuntu
-      ```
+     ```
+     docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile.ubuntu
+     ```
 
 1. Run a Docker container
 
@@ -94,11 +93,11 @@ For the same reason, if your target machine's GNU libc version is less than 2.27
 
 If the command finishes successfully, required files will be installed to your host machine.
 
-### Arch Linux
+#### Arch Linux
 
 If you are using another disribution, please replace some of the commands.
 
-**ATTENTION!** If your GNU libc version in the target machine is compatible with it in the container, always prefer [Docker](#docker).
+> :waning: If your GNU libc version in the target machine is compatible with it in the container, always prefer [Docker](#docker).
 
 1. Install [yay](https://github.com/Jguer/yay)
 
@@ -117,7 +116,7 @@ If you are using another disribution, please replace some of the commands.
    yay -Sy unzip mesa npm
    ```
 
-   It is recommended to configure `npm` here (cf. https://docs.npmjs.com/cli/v8/configuring-npm/npmrc#files)
+   It is recommended to configure `npm` here (cf. https://docs.npmjs.com/cli/v8/configuring-npm/npmrc#files).
 
    ```txt
    # ~/.npmrc
@@ -149,7 +148,7 @@ If you are using another disribution, please replace some of the commands.
    )
    ```
 
-   Notes: If you'd like to use OpenCV 4, you need to edit [third_party/opencv_linux.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_linux.BUILD), too.
+   :bell: If you'd like to use OpenCV 4, you need to edit [third_party/opencv_linux.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_linux.BUILD), too.
 
 1. Install [Bazelisk](https://github.com/bazelbuild/bazelisk#installation) and [NuGet](https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#nugetexe-cli)
 
@@ -168,15 +167,23 @@ If you are using another disribution, please replace some of the commands.
 
 1. Run [build command](#build-command)
 
-## macOS
+</details>
 
-### Intel Mac
+<details>
+<summary>macOS</summary>
+
+### macOS
+
+- [Intel Mac](#intel-mac)
+- [M1 Mac (Experimental)](#m1-mac)
+
+#### Intel Mac
 
 1. Install [Homebrew](https://brew.sh)
 
 1. Install OpenCV 3.
 
-   It's essentially an optional step, but if you'd like to build libraries for iOS, it's necessary because of a bug.
+   > :bell: It's essentially an optional step, but if you'd like to build libraries for iOS, it's necessary because of a bug.
 
    ```sh
    brew install opencv@3
@@ -216,13 +223,15 @@ If you are using another disribution, please replace some of the commands.
 
 1. Run [build command](#build-command)
 
-### M1 Mac
+#### M1 Mac
+
+> :warning: use UnityEditor (Apple silicon) (>= 2021.2.2f1) to open the project.
 
 1. Install [Homebrew](https://brew.sh)
 
 1. Install OpenCV 3.
 
-   It's essentially an optional step, but if you'd like to build libraries for iOS, it's necessary because of a bug.
+   > :bell: It's essentially an optional step, but if you'd like to build libraries for iOS, it's necessary because of a bug.
 
    ```sh
    brew install opencv@3
@@ -274,12 +283,20 @@ If you are using another disribution, please replace some of the commands.
 
 1. Run [build command](#build-command)
 
+</details>
 
-## Windows
+<details>
+<summary>Windows</summary>
 
-### Docker Windows Container
+### Windows
 
-**ATTENTION!** Hyper-V backend is required (that is, Windows 10 Home is not supported).
+- [Docker Windows Container](#docker-windows-container)
+- [Docker Linux Container](#docker-linux-container)
+- [Windows 10](#windows-10)
+
+#### Docker Windows Container
+
+> :warning: Hyper-V backend is required (that is, Windows 10 Home is not supported).
 
 1. Install [Docker Desktop](https://docs.docker.com/desktop/windows/install/)
 
@@ -308,7 +325,7 @@ If you are using another disribution, please replace some of the commands.
 
 1. (For Android, Experimental) Apply a patch to bazel.
 
-   Note that you can also make use of [Linux containers](#docker-linux-container) to build libraries for Android.
+   > :bell: You can also make use of [Linux containers](#docker-linux-container) to build libraries for Android.
 
    ```bat
    Rem Run inside the container
@@ -323,6 +340,7 @@ If you are using another disribution, please replace some of the commands.
    ```
 
 1. Run [build command](#build-command) inside the container
+
    ```bat
    python build.py build --desktop cpu --opencv cmake -vv
    Rem or if you'd like to link OpenCV dynamically
@@ -331,9 +349,9 @@ If you are using another disribution, please replace some of the commands.
 
 If the command finishes successfully, required files will be installed to your host machine.
 
-### Docker Linux Container
+#### Docker Linux Container
 
-**ATTENTION!** This can be used only to build libraries for **Android** and you cannot build libraries for Windows.
+> :warning: This can be used only to build libraries for _Android_ and you cannot build libraries for _Windows_.
 
 1. Install [Docker Desktop](https://docs.docker.com/desktop/windows/install/)
 
@@ -368,10 +386,12 @@ If the command finishes successfully, required files will be installed to your h
 
 If the command finishes successfully, required files will be installed to your host machine.
 
+#### Windows 10
 
-### Windows 10
-**ATTENTION!**  You cannot build libraries for **Android** with the following steps.
-If you use Window 10 Pro, go to [Docker Windows Container](#docker-windows-container).
+> :warning: You cannot build libraries for _Android_ with the following steps.
+> If you use Window 10 Pro, go to [Docker Windows Container](#docker-windows-container).
+
+> :warning: Run commands using 'cmd.exe'. It's known that some commands does not work properly with MSYS2.
 
 1. Install [MSYS2](https://www.msys2.org/) and edit the `%PATH%` environment variable.
 
@@ -439,49 +459,56 @@ If you use Window 10 Pro, go to [Docker Windows Container](#docker-windows-conta
    ```
 
 1. Run [build command](#build-command)
+
    ```bat
    python build.py build --desktop cpu --opencv=cmake -v
    Rem or if you'd like to use local OpenCV
    python build.py build --desktop cpu --include_opencv_libs -v
    ```
 
-# Android Configuration
+</details>
+
+### Android Configuration
 
 1. Install [Android Studio](https://developer.android.com/studio/install)
 
 1. Install Android SDK and NDK
 
-   Open **SDK Manager > SDK Tools** and install Android SDK Build Tools and NDK. \
-   Note the following 2 points.
-      - Bazel will use the newest version of Build Tools found automatically, but the latest Bazel (4.2.1) does not support Build Tools >= 31.0.0, so you need to uncheck these versions.
-      - Bazel does not support NDK >= r22 yet
+   Open **SDK Manager > SDK Tools** and install Android SDK Build Tools and NDK.
+
+   :bell: Note the following 2 points:
+
+   - Bazel will use the newest version of Build Tools found automatically, but the latest Bazel (4.2.1) does not support Build Tools >= 31.0.0, so you need to uncheck these versions.
+   - Bazel does not support NDK >= r22 yet
 
    ![Android Studio (SDK Tools)](https://user-images.githubusercontent.com/4690128/144735652-21339ab0-5a45-4277-b7ee-39d106b5e1e6.png)
 
 1. Install JDK (>= 8)
 
-   You can [install JDK](https://developer.android.com/studio/intro/studio-config#jdk) with Android Studio.
+   You can [install OpenJDK](https://developer.android.com/studio/intro/studio-config#jdk) with Android Studio.
 
 1. Set environment variables
 
    - Linux/macOS
-      ```sh
-      # Set JAVA_HOME. Don't include extra directories
-      #   GOOD: $HOME/.jdks/openjdk-17.0.1/
-      #   BAD:  $HOME/.jdks/openjdk-17.0.1/bin
-      export JAVA_HOME=/path/to/JDK
 
-      # Set ANDROID_HOME
-      # This directory should contain directories such as `platforms` and `platform-tools`.
-      export ANDROID_HOME=/path/to/SDK
+     ```sh
+     # Set JAVA_HOME. Don't include extra directories
+     #   GOOD: $HOME/.jdks/openjdk-17.0.1/
+     #   BAD:  $HOME/.jdks/openjdk-17.0.1/bin
+     export JAVA_HOME=/path/to/JDK
 
-      # Set ANDROID_NDK_HOME
-      # This is usually like `$ANDROID_HOME/ndk/21.4.7075529
-      export ANDROID_NDK_HOME=/path/to/NDK
-      ```
+     # Set ANDROID_HOME
+     # This directory should contain directories such as `platforms` and `platform-tools`.
+     export ANDROID_HOME=/path/to/SDK
+
+     # Set ANDROID_NDK_HOME
+     # This is usually like `$ANDROID_HOME/ndk/21.4.7075529
+     export ANDROID_NDK_HOME=/path/to/NDK
+     ```
+
    - Windows
 
-      Set them using GUI
+     Set them using GUI
 
 1. Set API Level
 
@@ -495,11 +522,18 @@ If you use Window 10 Pro, go to [Docker Windows Container](#docker-windows-conta
    )
    ```
 
-# Build Script Overview
+## :hammer_and_wrench: Build
 
-## Build Command
+`build.py` supports the following commands.
 
-This command will build and install required files (native libraries, model files, C# scripts).\
+|   Command   |                              Description                              |
+| :---------: | :-------------------------------------------------------------------: |
+|   `build`   | Build and install required files (libraries, model files, C# scripts) |
+|   `clean`   |             Clean cache directories (`build`, `bazel-*`)              |
+| `uninstall` |                         Remove install files                          |
+
+### Build Command
+
 Run `python build.py build --help` for more details.
 
 ```sh
@@ -526,22 +560,6 @@ python build.py build -c dbg --android arm64 -vv
 # Omit all symbol information.
 # This can significantly reduce the library size.
 python build.py build --android --linkopt=-s -vv
-```
-
-## Clean Command
-
-This command will clean cache directories.
-
-```sh
-python build.py clean
-```
-
-## Uninstall Command
-
-This command will remove installed files.
-
-```sh
-python build.py uninstall
 ```
 
 # Known Issues
