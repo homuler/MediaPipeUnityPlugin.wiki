@@ -554,40 +554,6 @@ python build.py build --android --linkopt=-s -vv
 
    To be precise, `/usr/local/opt/opencv@3` (Intel Mac) or `/opt/homebrew/opt/opencv@3` directory must exist (even if it's empty).
 
-# FAQ
-
-## Is there any negative impact on performance by using Docker?
-
-Docker is only used to build native libraries, not at runtime, so there is no impact on performance.\
-It is possible that the build time will increase (especially when the host OS is Windows), but unless you are building libraries repeatedly, it should be much less stressful than installing all the dependent tools manually.
-
-## How much CPU and memory should be allocated to a Docker container?
-You don't need to mind this issue if your host OS is Linux, but on Windows, you need to specify `--cpus` and `--memory` option when starting a container.
-
-According to my rule of thumb, it is better to adjust the parameters as follows (this doesn't apply if you have too little memory):
-
-1. When starting [Windows container](#docker-windows-container), allocate more than `1.2g * [cpus]` memory.
-
-   ```bat
-   docker run --cpus=8 --memory=10g -it mediapipe_unity:windows
-   ```
-
-1. But if you'd like to build libraries for Android on Windows container, allocate more than `1.5g * [cpus]` memory.
-
-   ```bat
-   docker run --cpus=8 --memory=12g -it mediapipe_unity:windows
-   ```
-
-1. On the other hand, when starting [Linux container](#docker-linux-container), allocate more than `0.5g * [cpus]` memory.
-
-   ```bat
-   docker run --cpus=16 --memory=8g -it mediapipe_unity:windows
-   ```
-
-## How to reduce the plugin size?
-
-Strip symbols from native libraries. See [Build Command](#build-command) for more details.
-
 # Troubleshooting
 
 ## DllNotFoundException
