@@ -30,3 +30,12 @@ According to my rule of thumb, it is better to adjust the parameters as follows 
 ## How to reduce the plugin size?
 
 Strip symbols from native libraries. See [Build Command](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Installation-Guide#build-command) for more details.
+
+# Development
+## InternalException: INTERNAL: ; eglMakeCurrent() returned error 0x3000
+
+If you encounter an error like below and you use OpenGL Core as the Unity's graphics APIs, please try Vulkan.
+
+```txt
+InternalException: INTERNAL: ; eglMakeCurrent() returned error 0x3000_mediapipe/mediapipe/gpu/gl_context_egl.cc:261)
+```
