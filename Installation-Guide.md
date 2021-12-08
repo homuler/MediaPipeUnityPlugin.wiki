@@ -102,7 +102,7 @@ If the command finishes successfully, required files will be installed to your h
 
 If you are using another disribution, please replace some of the commands.
 
-> :waning: If your GNU libc version in the target machine is compatible with it in the container, always prefer [Docker](#docker).
+> :warning: If your GNU libc version in the target machine is compatible with it in the container, always prefer [Docker](#docker).
 
 1. Install [yay](https://github.com/Jguer/yay)
 
