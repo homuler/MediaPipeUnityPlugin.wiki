@@ -508,7 +508,7 @@ If the command finishes successfully, required files will be installed to your h
    )
    ```
 
-# Build
+# Build Script
 
 `build.py` supports the following commands.
 
