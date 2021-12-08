@@ -8,15 +8,15 @@ This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `
 
 |                             |       Editor       |   Linux (x86_64)   |   macOS (x86_64)   |   macOS (ARM64)    |  Windows (x86_64)  |      Android       |        iOS         | WebGL |
 | :-------------------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :---: |
-|     Linux (AMD64) *1      | :heavy_check_mark: | :heavy_check_mark: |                    |                    |                    | :heavy_check_mark: |                    |       |
+|     Linux (AMD64) [^1]      | :heavy_check_mark: | :heavy_check_mark: |                    |                    |                    | :heavy_check_mark: |                    |       |
 |          Intel Mac          | :heavy_check_mark: |                    | :heavy_check_mark: |                    |                    | :heavy_check_mark: | :heavy_check_mark: |       |
-|         M1 Mac *2         | :heavy_check_mark: |                    |                    | :heavy_check_mark: |                    | :heavy_check_mark: | :heavy_check_mark: |       |
-| Windows 10 (AMD64) *3 *4 | :heavy_check_mark: | :heavy_check_mark: |                    |                    | :heavy_check_mark: | :heavy_check_mark: |                    |       |
+|         M1 Mac [^2]         | :heavy_check_mark: |                    |                    | :heavy_check_mark: |                    | :heavy_check_mark: | :heavy_check_mark: |       |
+| Windows 10 (AMD64) [^3][^4] | :heavy_check_mark: | :heavy_check_mark: |                    |                    | :heavy_check_mark: | :heavy_check_mark: |                    |       |
 
-*1: Tested on Arch Linux.\
-*2: Experimental, because MediaPipe does not support M1 Mac.\
-*3: Windows 11 will be also OK.\
-*4: Running MediaPipe on Windows is [experimental](https://google.github.io/mediapipe/getting_started/install.html#installing-on-windows).
+[^1]: Tested on Arch Linux.\
+[^2]: Experimental, because MediaPipe does not support M1 Mac.\
+[^3]: Windows 11 will be also OK.\
+[^4]: Running MediaPipe on Windows is [experimental](https://google.github.io/mediapipe/getting_started/install.html#installing-on-windows).
 
 ## Prerequisites
 
@@ -45,9 +45,9 @@ Please go to the article for each OS for more details.
 ## Linux
 
 > :warning: If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
-> For the same reason, if your target machine's GNU libc version is less than 2.27, you cannot use Docker *5.
+> For the same reason, if your target machine's GNU libc version is less than 2.27, you cannot use Docker[^5].
 
-*5: You can still use Docker, but you need to write `Dockerfile` by yourself.
+[^5]: You can still use Docker, but you need to write `Dockerfile` by yourself.
 
 ### Docker
 
