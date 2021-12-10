@@ -1,3 +1,5 @@
+:construction:
+
 # Build ImagePacket/GpuBufferPacket
 
 # Getting output from stream
@@ -28,14 +30,12 @@ The first way is to use `OutputStreamPoller`.
 ### Before running `CalculatorGraph`
 
 ```cs
-var poseLandmarksStreamName = "pose_landmarks";
 // NOTE: `POSE_LANDMARKS` type is `NormalizedLandmarkList`.
-var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller<NormalizedLandmarkList>(poseLandmarksStreamName).Value();
+var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller<NormalizedLandmarkList>("pose_landmarks").Value();
 
 // You can poll multiple streams at the same time.
-var poseRoiStreamName = "pose_roi";
 // NOTE: `POSE_ROI` type if `NormalizedRect`;
-var poseRoiStreamPoller = calculatorGraph.AddOutputStreamPoller<NormalizedRect>(poseRoiStreamName).Value();
+var poseRoiStreamPoller = calculatorGraph.AddOutputStreamPoller<NormalizedRect>("pose_roi").Value();
 ```
 
 If the output is empty (e.g. no person in the input image), MediaPipe does not send output packets to the stream by default.
@@ -44,8 +44,7 @@ To get an empty packet when there's no output, specify `observeTimestampBounds` 
 > :bell: Since there is no other way to determine if the output is empty, it is basically better to set it to `true`.
 
 ```cs
-var poseLandmarksStreamName = "pose_landmarks";
-var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller<NormalizedLandmarkList>(poseLandmarksStreamName, true).Value();
+var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller<NormalizedLandmarkList>("pose_landmarks", true).Value();
 ```
 
 ### After running `CalculatorGraph`
@@ -74,10 +73,13 @@ The other way is to use callbacks.
 
 To support platforms that require AOT compilation or [IL2CPP](https://docs.unity3d.com/Manual/IL2CPP.html) (e.g. iOS), you need to use lower level APIs.
 
-### Before running `CalculatorGraph`
+### Callback Definitions
 
-First, you need to define the callback that you want to be called by MediaPipe.
-> :warning: The critical restriction here is that the callback must be a _static_ method.
+First, you need to define a callback (`NativePacketCallback`) that you want to be called by MediaPipe.
+
+> :warning: The critical restriction here are:
+>    1. that the callback must be a _static_ method
+>    2. that it is called from a thread other than the "main thread" (you cannot call most Unity APIs).
 
 ```cs
 [AOT.MonoPInvokeCallback(typeof(CalculatorGraph.NativePacketCallback))]
@@ -113,6 +115,40 @@ To get the output, you need to initialize an output packet from the pointer.
 using (var packet = new NormalizedLandmarkListPacket(packetPtr, false)) // `isOwner` (the second argument) must be `false`
 ```
 
+But what is the first argument for?\
+In fact, you can use it to access to the running `CalculatorGraph` instance.\
+You usually cannot refer to instance variables or instance methods from static methods, but check out [how the sample app circumvents this restriction](https://github.com/homuler/MediaPipeUnityPlugin/blob/333279e132c9601b1809260732804eaede989d2a/Assets/Mediapipe/Samples/Scenes/Holistic/HolisticTrackingGraph.cs#L150-L159).
+
+Finally, let's look at the return value.
+
+The callback returns a pointer to a `Status` that represents the result status.\
+Note that it must not throw exceptions because it is called from C++ code (so you may want to surround your code with try-catch block).
+
+#### UnityEngine.UnityException: * can only be called from the main thread.
+
+As mentioned above, the callback isn't called from the main thread, so you cannot most Unity APIs.\
+One way to avoid this error is to simply set the output value to a variable in the callback, and access later in the event functions (e.g. `Update`, `LateUpdate`).
+
+See [sample code](https://github.com/homuler/MediaPipeUnityPlugin/blob/333279e132c9601b1809260732804eaede989d2a/Assets/Mediapipe/Samples/Scenes/Holistic/HolisticTrackingSolution.cs#L175-L178) for more details.
+
+### Before running `CalculatorGraph`
+You need to register callbacks before running `CalculatorGraph`.
+
+```cs
+calculatorGraph.ObserveOutputStream("pose_landmarks", PoseLandmarksCallback).AssertOk();
+```
+
+If the output is empty (e.g. no person in the input image), MediaPipe does not send output packets to the stream by default.
+If you want the callback to be called even when there's no output, specify `observeTimestampBounds` parameter (`false` by default).
+
+```cs
+calculatorGraph.ObserveOutputStream("pose_landmarks", PoseLandmarksCallback, true).AssertOk();
+```
+
+### After running `CalculatorGraph`
+
+The registered callbacks will be called automatically.
+
 ## Which method to use?
 
 
@@ -121,3 +157,4 @@ using (var packet = new NormalizedLandmarkListPacket(packetPtr, false)) // `isOw
 # Adding Custom APIs
 
 # Use Forked MediaPipe Repository
+
