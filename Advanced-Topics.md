@@ -68,7 +68,7 @@ if (poseLandmarksStreamPoller.Next(poseLandmarksPacket))
 > :bell: `OutputStreamPoller#Next` will block the thread.\
 > This means if you've not set `observeOutputStream` to `true` and the output stream becomes empty, the whole application will hang.
 
-## Getting output asynchronously
+## Asynchronous API
 Using callbacks, You can also get outputs asynchronously.
 
 To support platforms that require AOT compilation or [IL2CPP](https://docs.unity3d.com/Manual/IL2CPP.html) (e.g. iOS), you need to use lower level APIs.
