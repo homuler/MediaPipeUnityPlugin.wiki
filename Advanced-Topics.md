@@ -24,8 +24,8 @@ node {
 }
 ```
 
-## Getting output synchronously
-The first way is to use `OutputStreamPoller`.
+## Synchronous API
+You can get outputs synchronously with `OutputStreamPoller`.
 
 ### Before running `CalculatorGraph`
 
@@ -69,7 +69,7 @@ if (poseLandmarksStreamPoller.Next(poseLandmarksPacket))
 > This means if you've not set `observeOutputStream` to `true` and the output stream becomes empty, the whole application will hang.
 
 ## Getting output asynchronously
-The other way is to use callbacks.
+Using callbacks, You can also get outputs asynchronously.
 
 To support platforms that require AOT compilation or [IL2CPP](https://docs.unity3d.com/Manual/IL2CPP.html) (e.g. iOS), you need to use lower level APIs.
 
