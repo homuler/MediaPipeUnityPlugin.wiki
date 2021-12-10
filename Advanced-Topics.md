@@ -117,6 +117,8 @@ using (var packet = new NormalizedLandmarkListPacket(packetPtr, false)) // `isOw
 
 But what is the first argument for?\
 In fact, you can use it to access to the running `CalculatorGraph` instance.\
+Of course you can access it if it's _static_ (in this case, you cannot still access to instance methods), but what if you wanted to save it to an instance variable?.
+
 You usually cannot refer to instance variables or instance methods from static methods, but check out [how the sample app circumvents this restriction](https://github.com/homuler/MediaPipeUnityPlugin/blob/333279e132c9601b1809260732804eaede989d2a/Assets/Mediapipe/Samples/Scenes/Holistic/HolisticTrackingGraph.cs#L150-L159).
 
 Finally, let's look at the return value.
