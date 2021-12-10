@@ -110,8 +110,7 @@ To get the output, you need to initialize an output packet from the pointer.
 > :bell: The output packet is managed by C++ and you don't _own_ it.
 
 ```cs
-// `isOwner` (the second argument) must be `false`
-using (var packet = new NormalizedLandmarkListPacket(packetPtr, false)) {...}
+using (var packet = new NormalizedLandmarkListPacket(packetPtr, false)) // `isOwner` (the second argument) must be `false`
 ```
 
 ## Which method to use?
