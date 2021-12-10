@@ -29,6 +29,8 @@ You can get outputs synchronously with `OutputStreamPoller`.
 
 ### Before running `CalculatorGraph`
 
+You need to initialize `OutputStreamPoller` before running the graph.
+
 ```cs
 // NOTE: `POSE_LANDMARKS` type is `NormalizedLandmarkList`.
 var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller<NormalizedLandmarkList>("pose_landmarks").Value();
@@ -48,7 +50,8 @@ var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller<NormalizedL
 ```
 
 ### After running `CalculatorGraph`
-Send input packets to the input stream, and wait for the output.
+
+Once the graph is initialized, send input packets to the input stream, and wait for the output.
 
 ```cs
 ImageFramePacket inputPacket; // initialize it properly in the actual code
@@ -134,7 +137,8 @@ One way to avoid this error is to simply set the output value to a variable in t
 See [sample code](https://github.com/homuler/MediaPipeUnityPlugin/blob/333279e132c9601b1809260732804eaede989d2a/Assets/Mediapipe/Samples/Scenes/Holistic/HolisticTrackingSolution.cs#L175-L178) for more details.
 
 ### Before running `CalculatorGraph`
-You need to register callbacks before running `CalculatorGraph`.
+
+You need to register callbacks before running the graph.
 
 ```cs
 calculatorGraph.ObserveOutputStream("pose_landmarks", PoseLandmarksCallback).AssertOk();
