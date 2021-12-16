@@ -22,7 +22,7 @@ This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `
 
 If Docker is not available, below commands/tools/libraries are required.
 
-- Python >= 3.9.0, < 3.10.0
+- Python >= 3.9.0
 - Bazel >= 3.7.2 (tested against 4.2.1)
 - GCC/G++ >= 8.0.0 (Linux, macOS)
 - NuGet (tested against 5.10.0.7240)
@@ -189,12 +189,12 @@ If you are using another disribution, please replace some of the commands.
 
 1. Install Python and numpy
 
-   If your Python version is **not 3.9.x**, install it here in your favorite way.
+   If your Python version is **< 3.9.0**, install it here in your favorite way.
 
    ```sh
    brew install python
 
-   # Python version must be >= 3.9.0 and < 3.10.0
+   # Python version must be >= 3.9.0
    sudo ln -s -f /usr/local/bin/python3.9 /usr/local/bin/python
    pip3 install --user six numpy
    ```
@@ -237,7 +237,7 @@ If you are using another disribution, please replace some of the commands.
 
 1. Install Python and numpy
 
-   If your Python version is **not 3.9.x**, install it here in your favorite way.
+   If your Python version is **< 3.9.0**, install it here in your favorite way.
 
    ```sh
    brew install python
@@ -391,7 +391,7 @@ If the command finishes successfully, required files will be installed to your h
    pacman -S git patch unzip
    ```
 
-1. Install Python 3.9.x and allow the executable to edit the `%PATH%` environment variable.
+1. Install Python >= 3.9.0 and allow the executable to edit the `%PATH%` environment variable.
 
    Download Python Windows executable from https://www.python.org/downloads/windows/ and install.
 
@@ -626,8 +626,8 @@ python3 build.py clean
 
 ## AttributeError: module 'argparse' has no attribute 'BooleanOptionalAction'
 
-Install Python 3.9.x
+Install Python >= 3.9.0
 
 ## SyntaxError: invalid syntax
 
-Install Python 3.9.x
+Install Python >= 3.9.0
