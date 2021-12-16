@@ -554,6 +554,12 @@ python build.py build --android --linkopt=-s -vv
 
    To be precise, `/usr/local/opt/opencv@3` (Intel Mac) or `/opt/homebrew/opt/opencv@3` directory must exist (even if it's empty).
 
+1. (iOS) In some situations, iOS Framework won't be updated.
+
+   Due to [a issue with bazel](https://github.com/bazelbuild/bazel/issues/12389), we cannot determine the output path beforehand.\
+   If you have built this plugin across versions, you may encounter this problem.\
+   In that case, run `python build.py clean` and try your build command again.
+
 # Troubleshooting
 
 ## DllNotFoundException
