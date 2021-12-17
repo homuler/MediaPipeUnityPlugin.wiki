@@ -46,31 +46,89 @@ calculatorGraph.SetGpuResources(gpuResources);
 ```
 
 ### Setup Output Streams
-Once the initialization is done, you can run `CalculatorGraph`, but you still need to do some work before running to receive the output.
-
-#### Polling
-In order to poll the output, you need to initialize `OutputStreamPoller`.
+Once the initialization is done, you can run `CalculatorGraph`, but you still need to do some work before running to receive the output.\
+This section shows how to configure `OutputStreamPoller`. For other options, please refer to [Advanced Topics](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Advanced-Topics#getting-output-from-stream).
 
 ```cs
-// Suppose the name of the output stream is `face_landmarks` and the output type is `NormalizedLandmarkList`.
-var poller = calculatorGraph.AddOutputStreamPoller<NormalizedLandmarkList>("face_landmarks").Value();
+// Suppose the name of the output stream is `out` and the output type is `string`.
+var poller = calculatorGraph.AddOutputStreamPoller<string>("out", true).Value();
 ```
 
-`OutputStreamPoller` initialized like above won't return if the output stream does not have next output.\
-For example, if you try to get the output from `face_landmarks` stream but there are no faces in the input image, the main thread will hang.\
-To avoid this, pass `observeTimestampBounds` option:
+### Start Running
+Now you can start running your `CalculatorGraph`!
 
 ```cs
-var poller = calculatorGraph.AddOutputStreamPoller<NormalizedLandmarkList>("face_landmarks", true).Value();
-``` 
+calculatorGraph.StartRun().AssertOk();
+```
 
-#### Callbacks
-You can also receive the output asynchronously using callbacks.
+If your graph can receive `SidePacket`, you can set here.
 
-### Start Running
+```cs
+var sidePacket = new SidePacket();
+
+sidePacket.Emplace("num_faces", new IntPacket(2));
+sidePacket.Emplace("with_attention", new BoolPacket(true));
+
+calculatorGraph.StartRun(sidePacket).AssertOk();
+```
+
+### Send Input Packets
+In order to actually make `CalculatorGraph` do meaningful work, you need to stream `Packet`s into the input stream.
+
+```cs
+var timestamp = new Timestamp(0);
+
+// Suppose the name of the input stream is `in` and the input type is `string`.
+calculatorGraph.AddPacketToInputStream("in", new StringPacket("Hello World!", timestamp)).AssertOk();
+```
+
+See [`Timestamp`] to know how to setup `Timestamp`.
+
+### Receive Output Packets
+Now that you have sent inputs to `CalculatorGraph`, you can finally receive the outputs.\
+This section shows how to use `OutputStreamPoller` to receive outputs.
+
+```cs
+// Suppose the name of the output stream is `out` and the output type is `string`.
+var packet = new StringPacket();
+
+if (poller.Next(packet))
+{
+    Debug.Log(packet.Get());
+}
+```
+
+The above code is so simple, but in fact, there are many things to keep in mind here.\
+Please refer to [Advanced Topics](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Advanced-Topics#getting-output-from-stream) for more details.
+
+### Dispose `CalculatorGraph`
+If your work is done, dispose `CalculatorGraph` to free up resources.
+
+First, close the input source.
+
+```cs
+// Suppose the name of the input stream is `in`.
+calculatorGraph.CloseInputStream("in").AssertOk();
+```
+
+If there are several input sources, you may want to close them at once.
+
+```cs
+calculatorGraph.CloseAllPacketSources().AssertOk();
+```
+
+After that, stop `CalculatorGraph`.
+
+```cs
+calculatorGraph.WaitUntilDone().AssertOk();
+calculatorGraph.Dispose();
+```
+
+## `GpuResources`
 
 ## `Status`/`StatusOr`
-## `GpuResources`
+
+## `Timestamp`
 
 # Importing to existing projects
 
