@@ -425,6 +425,9 @@ If the command finishes successfully, required files will be installed to your h
 
    You can skip this step if you want to link OpenCV statically.
 
+   > :bell: It can take a very long time to link OpenCV statically, because you need to build OpenCV on your local machine.\
+     For reference, it takes about 5 - 6 minutes on Ryzen 3900x (12-core, 24-thread).
+
    By default, it is assumed that OpenCV 3.4.16 is installed under `C:\opencv`.\
    If your version or path is different, please edit [third_party/opencv_windows.BUILD](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/third_party/opencv_windows.BUILD) and [WORKSPACE](https://github.com/homuler/MediaPipeUnityPlugin/blob/master/WORKSPACE).
 
