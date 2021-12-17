@@ -616,6 +616,121 @@ This error can occur for a variety of reasons, so it is necessary to isolate the
    `DllNotFoundException` will be thrown even after restarting UnityEditor, but you can ignore it safely if everything else is going well.\
    If you still cannot run sample scenes, the cause is probably something else.
 
+1. When you cannot identify the cause...
+
+   Try loading the library (on your target device) by yourself.
+
+   <details>
+   <summary>Android</summary>
+
+   ```cs
+   public void LoadLibrary()
+   {
+       using (var system = new AndroidJavaClass("java.lang.System"))
+       {
+           system.CallStatic("loadLibrary", "mediapipe_jni");
+       }
+   }
+   ```
+   </details>
+
+   <details>
+   <summary>Windows</summary>
+      
+   ```cs
+   public void LoadLibrary()
+   {
+   #if UNITY_EDITOR_WIN
+       var path = Path.Combine("Packages", "com.github.homuler.mediapipe", "Runtime", "Plugins", "libmediapipe_c.dll");
+   #elif UNITY_STANDALONE_WIN
+       var path = Path.Combine(Application.dataPath, "Plugins", "libmediapipe_c.dll");
+   #endif
+
+       var handle = LoadLibraryW(path);
+
+       if (handle != IntPtr.Zero)
+       {
+           // Success
+           if (!FreeLibrary(handle))
+           {
+               Debug.LogError($"Failed to unload {path}: {Marshal.GetLastWin32Error()}");
+           }
+       }
+       else
+       {
+           // Error
+           // cf. https://docs.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-
+           var errorCode = Marshal.GetLastWin32Error();
+           Debug.LogError($"Failed to load {path}: {errorCode}");
+
+           if (errorCode == 126)
+           {
+               Debug.LogError("Check missing dependencies using [Dependencies](https://github.com/lucasg/Dependencies). If you're sure that required libraries exist, open the plugin inspector for those libraries and check `Load on startup`.");
+           }
+       }   
+   }
+
+   [DllImport("kernel32", SetLastError = true, ExactSpelling = true, CharSet = CharSet.Unicode)]
+   private static extern IntPtr LoadLibraryW(string path);
+
+   [DllImport("kernel32", SetLastError = true, ExactSpelling = true)]
+   [return: MarshalAs(UnmanagedType.Bool)]
+   private static extern bool FreeLibrary(IntPtr handle);
+   ```
+   </details>
+
+   <details>
+   <summary>Linux/macOS</summary>
+
+   ```cs
+   public void LoadLibrary()
+   {
+   #if UNITY_EDITOR_LINUX
+       var path = Path.Combine("Packages", "com.github.homuler.mediapipe", "Runtime", "Plugins", "libmediapipe_c.so");
+   #elif UNITY_STANDALONE_LINUX
+       var path = Path.Combine(Application.dataPath, "Plugins", "libmediapipe_c.so");
+   #elif UNITY_EDITOR_OSX
+       var path = Path.Combine("Packages", "com.github.homuler.mediapipe", "Runtime", "Plugins", "libmediapipe_c.dylib");
+   #elif UNITY_STANDALONE_OSX
+       var path = Path.Combine(Application.dataPath, "Plugins", "libmediapipe_c.dylib");
+   #endif
+
+       var handle = dlopen(path, 2);
+
+       if (handle != IntPtr.Zero)
+       {
+           // Success
+           var result = dlclose(handle);
+
+           if (result != 0)
+           {
+               Debug.LogError($"Failed to unload {path}");
+           }
+       }    
+       else 
+       {
+           Debug.LogError($"Failed to load {path}: {Marshal.GetLastWin32Error()}");
+           var error = Marshal.PtrToStringAnsi(dlerror());
+           // TODO: release memory
+
+           if (error != null)
+           {
+               Debug.LogError(error);
+           }
+       }
+   }
+
+   [DllImport("dl", SetLastError = true, ExactSpelling = true)]
+   private static extern IntPtr dlopen(string name, int flags);
+
+   [DllImport("dl", ExactSpelling = true)]
+   private static extern IntPtr dlerror();
+
+   [DllImport("dl", ExactSpelling = true)]
+   private static extern int dlclose(IntPtr handle);
+   ```
+   </details>
+
 ## cc_toolchain_suite '@local_config_cc//:toolchain' does not contain a toolchain for cpu 'ios_arm64'
 
 This error means bazel could not find Xcode on your machine.\
