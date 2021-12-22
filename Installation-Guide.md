@@ -377,7 +377,7 @@ If the command finishes successfully, required files will be installed to your h
 ### Windows 10
 
 > :warning: You cannot build libraries for _Android_ with the following steps.\
-> If you use Window 10 Pro, go to [Docker Windows Container](#docker-windows-container).
+> If you use Window 10 Pro, go to [Docker Windows Container](#docker-windows-container). Otherwise, go to [Docker Linux Container](#docker-linux-container).
 
 > :warning: Run commands using `cmd.exe`. It's known that some commands does not work properly with MSYS2.
 
