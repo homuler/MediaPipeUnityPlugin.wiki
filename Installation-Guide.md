@@ -263,7 +263,20 @@ If you are using another disribution, please replace some of the commands.
    arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
    # Install NuGet using Rosetta 2
-   arch -x86_64 /usr/local/homebrew/bin/brew install nuget
+   arch -x86_64 /usr/local/Homebrew/bin/brew install nuget
+   ```
+
+   If you've not included `/usr/local/Homebrew/bin` in `PATH`, do it here.
+
+   ```txt
+   # If you're using zsh
+   # ~/.zprofile
+
+   export PATH=/usr/local/Homebrew/bin:$PATH
+
+   # NOTE: The below command must be executed after `PATH` is exported.
+   #       Otherwise, when you run `brew`, `/usr/local/Homebrew/bin/brew` (x86_64 version) will be run.
+   eval "$(/opt/homebrew/bin/brew shellenv)"
    ```
 
 1. (For iOS) Install Xcode using App Store
