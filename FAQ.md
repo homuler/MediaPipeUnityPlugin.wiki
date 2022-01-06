@@ -21,10 +21,10 @@ According to my rule of thumb, it is better to adjust the parameters as follows 
    docker run --cpus=8 --memory=12g -it mediapipe_unity:windows
    ```
 
-1. On the other hand, when starting [Linux container](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Installation-Guide#docker-linux-container), allocate more than `0.5g * [cpus]` memory.
+1. On the other hand, when starting [Linux container](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Installation-Guide#docker-linux-container), allocate more than `1g * [cpus]` memory.
 
    ```bat
-   docker run --cpus=16 --memory=8g -it mediapipe_unity:windows
+   docker run --cpus=8 --memory=8g -it mediapipe_unity:linux
    ```
 
 ## How to reduce the plugin size?
