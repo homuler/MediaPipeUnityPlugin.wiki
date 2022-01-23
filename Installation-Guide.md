@@ -744,6 +744,15 @@ This error can occur for a variety of reasons, so it is necessary to isolate the
    ```
    </details>
 
+## /bin/bash: line 1: $'\r': command not found
+Probably you've set `core.autocrlf=true` in `.gitconfig` (run `git config -l`).\
+Check out the source code _as it is_ without changing the line feed code.
+
+See https://git-scm.com/book/en/v2/Customizing-Git-Git-Configuration#_formatting_and_whitespace for more details.
+
+## ERROR: PKGBUILD contains CRLF characters and cannot be sourced.
+See the above.
+
 ## ERROR [internal] load metadata for mcr.microsoft.com/windows/servercore:ltsc2019
 You're building a Windows Docker image using Linux daemon.\
 You need to switch to Windows containers first or you may be trying to create a Windows image by mistake when you meant to create a Linux image.
