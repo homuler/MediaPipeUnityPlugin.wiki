@@ -597,7 +597,7 @@ This error can occur for a variety of reasons, so it is necessary to isolate the
 
 1. Dependent libraries are not linked
 
-   This error occurs when some symbols in the libraries are undefined and cannot be resolved at runtime, which is very typical when OpenCV is not configured properly.
+   This error occurs when some symbols in the libraries are undefined and cannot be resolved at runtime, which is very typical when OpenCV is not configured properly.\
    See `opencv_linux.BUILD` / `opencv_windows.BUILD` and check if the path is correct (if not, edit the BUILD file).\
    You can also build and link OpenCV statically with `--opencv cmake` option instead.
 
