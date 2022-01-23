@@ -744,6 +744,11 @@ This error can occur for a variety of reasons, so it is necessary to isolate the
    ```
    </details>
 
+## java.io.IOException: ERROR: src/main/native/windows/process.cc(202): CreateProcessW("_command_" ...
+_command_ is often `git`.\
+This error occurs when you're building libraries on Windows and _command_ path is not resolved.\
+Make sure the path to the desired command is set in your `%PATH%`.
+
 ## java.io.IOException: Error downloading [...]: Checksum was xxx but wanted yyy
 If you changed some URLs in WORKSPACE file, you may have forgotten to change the corresponding `sha256sum` value.\
 Otherwise, you may be under a man-in-the-middle attack.
