@@ -770,6 +770,10 @@ sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
 python3 build.py clean
 ```
 
+## Undefined symbols for architecture arm64: "_glReadPixels"
+Add `OpenGLES` to the Framework Dependencies.\
+See https://github.com/homuler/MediaPipeUnityPlugin/issues/385#issuecomment-997788547 for more details.
+
 ## AttributeError: module 'argparse' has no attribute 'BooleanOptionalAction'
 
 Install Python >= 3.9.0
