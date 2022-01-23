@@ -744,6 +744,12 @@ This error can occur for a variety of reasons, so it is necessary to isolate the
    ```
    </details>
 
+## ERROR [internal] load metadata for mcr.microsoft.com/windows/servercore:ltsc2019
+You're building a Windows Docker image using Linux daemon.\
+You need to switch to Windows containers first or you may be trying to create a Windows image by mistake when you meant to create a Linux image.
+
+See https://docs.docker.com/desktop/windows/#switch-between-windows-and-linux-containers for more details.
+
 ## java.io.IOException: ERROR: src/main/native/windows/process.cc(202): CreateProcessW("_command_" ...
 _command_ is often `git`.\
 This error occurs when you're building libraries on Windows and _command_ path is not resolved.\
