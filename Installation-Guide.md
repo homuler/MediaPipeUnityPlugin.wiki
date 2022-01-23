@@ -744,6 +744,10 @@ This error can occur for a variety of reasons, so it is necessary to isolate the
    ```
    </details>
 
+## java.io.IOException: Error downloading [...]: Checksum was xxx but wanted yyy
+If you changed some URLs in WORKSPACE file, you may have forgotten to change the corresponding `sha256sum` value.\
+Otherwise, you may be under a man-in-the-middle attack.
+
 ## cc_toolchain_suite '@local_config_cc//:toolchain' does not contain a toolchain for cpu 'ios_arm64'
 
 This error means bazel could not find Xcode on your machine.\
