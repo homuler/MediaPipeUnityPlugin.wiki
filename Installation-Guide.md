@@ -68,7 +68,7 @@ Please go to the article for each OS for more details.
      # You can specify MIRROR_COUNTRY to increase download speed
      docker build --build-arg RANKMIRROS=true \
                   --build-arg MIRROR_COUNTRY=FR,GB \
-                  --build-arg UID=(id -u) \
+                  --build-arg UID=$(id -u) \
                   -t mediapipe_unity:latest . \
                   -f docker/linux/x86_64/Dockerfile
      ```
