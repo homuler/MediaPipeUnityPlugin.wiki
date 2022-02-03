@@ -63,16 +63,20 @@ Please go to the article for each OS for more details.
    - Arch Linux image
 
      ```sh
-     docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
+     docker build --build-arg UID=$(id -u) -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
 
      # You can specify MIRROR_COUNTRY to increase download speed
-     docker build --build-arg RANKMIRROS=true --build-arg MIRROR_COUNTRY=FR,GB -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
+     docker build --build-arg RANKMIRROS=true \
+                  --build-arg MIRROR_COUNTRY=FR,GB \
+                  --build-arg UID=(id -u) \
+                  -t mediapipe_unity:latest . \
+                  -f docker/linux/x86_64/Dockerfile
      ```
 
    - Ubuntu 18.04 image
 
      ```
-     docker build -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile.ubuntu
+     docker build --build-arg UID=$(id -u) -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile.ubuntu
      ```
 
 1. Run a Docker container
