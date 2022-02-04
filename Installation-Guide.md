@@ -770,7 +770,7 @@ Make sure the path to the desired command is set in your `%PATH%`.
 
 ## java.io.IOException: Error downloading [...]: Checksum was xxx but wanted yyy
 If you changed some URLs in WORKSPACE file, you may have forgotten to change the corresponding `sha256sum` value.\
-Otherwise, you may be under a man-in-the-middle attack.
+Otherwise, the contents may have been tampered with.
 
 ## cc_toolchain_suite '@local_config_cc//:toolchain' does not contain a toolchain for cpu 'ios_arm64'
 
