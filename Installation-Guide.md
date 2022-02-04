@@ -420,9 +420,9 @@ If the command finishes successfully, required files will be installed to your h
 
    ![Visual Studio Installer](https://user-images.githubusercontent.com/4690128/144782083-7320741b-3ca4-4442-95ae-40421c7725ae.png)
 
-1. Install [Bazel](https://docs.bazel.build/versions/main/install-windows.html) or [Bazelisk](https://docs.bazel.build/versions/main/install-bazelisk.html) and add the location of the Bazel executable to the `%PATH%` environment variable.
+1. Install [Bazelisk](https://docs.bazel.build/versions/main/install-bazelisk.html) and add the location of the executable to `%PATH%` environment variable.
 
-   If you use Bazelisk, save the binary as `bazel.exe`.
+   Note that you need to rename the executable to `bazel.exe`.
 
 1. (Optional) Set Bazel variables.
 
