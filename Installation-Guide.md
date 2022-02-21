@@ -20,7 +20,7 @@ This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `
 
 ## Prerequisites
 
-If Docker is not available, below commands/tools/libraries are required.
+If Docker is not available, the below commands/tools/libraries are required.
 
 - Python >= 3.9.0
 - Bazel >= 3.7.2 (tested against 4.2.1)
@@ -44,7 +44,7 @@ Please go to the article for each OS for more details.
 
 ## Linux
 
-> :warning: If GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
+> :warning: If the GNU libc version in the target machine is less than the version of it in the machine where `libmediapipe_c.so` (a native library for Linux) is built, `libmediapipe_c.so` won't work.\
 > For the same reason, if your target machine's GNU libc version is less than 2.27, you cannot use Docker[^5].
 
 [^5]: You can still use Docker, but you need to write `Dockerfile` by yourself.
@@ -93,18 +93,18 @@ Please go to the article for each OS for more details.
 
    ```sh
    # Build native libraries for Desktop CPU.
-   # Note that you need to specify `--opencv cmake`, because OpenCV is not installed to the container.
+   # Note that you need to specify `--opencv cmake` because OpenCV is not installed in the container.
    python build.py build --desktop cpu --opencv cmake -v
 
    # Build native libraries for Desktop GPU and Android
    python build.py build --desktop gpu --android arm64 --opencv cmake -v
    ```
 
-If the command finishes successfully, required files will be installed to your host machine.
+If the command finishes successfully, the required files will be installed on your host machine.
 
 ### Arch Linux
 
-If you are using another disribution, please replace some of the commands.
+If you are using another distribution, please replace some of the commands.
 
 > :warning: If your GNU libc version in the target machine is compatible with it in the container, always prefer [Docker](#docker).
 
@@ -166,7 +166,7 @@ If you are using another disribution, please replace some of the commands.
    yay -S nuget
    ```
 
-1. Install numpy
+1. Install NumPy
 
    ```sh
    pip install numpy --user
@@ -191,7 +191,7 @@ If you are using another disribution, please replace some of the commands.
    brew uninstall --ignore-dependencies glog
    ```
 
-1. Install Python and numpy
+1. Install Python and NumPy
 
    If your Python version is **< 3.9.0**, install it here in your favorite way.
 
@@ -239,7 +239,7 @@ If you are using another disribution, please replace some of the commands.
    brew uninstall --ignore-dependencies glog
    ```
 
-1. Install Python and numpy
+1. Install Python and NumPy
 
    If your Python version is **< 3.9.0**, install it here in your favorite way.
 
@@ -352,7 +352,7 @@ If you are using another disribution, please replace some of the commands.
    python build.py build --desktop cpu --include_opencv_libs -vv
    ```
 
-If the command finishes successfully, required files will be installed to your host machine.
+If the command finishes successfully, the required files will be installed on your host machine.
 
 ### Docker Linux Container
 
@@ -389,14 +389,14 @@ If the command finishes successfully, required files will be installed to your h
    python build.py build --android arm64 -vv
    ```
 
-If the command finishes successfully, required files will be installed to your host machine.
+If the command finishes successfully, the required files will be installed on your host machine.
 
 ### Windows 10
 
 > :warning: You cannot build libraries for _Android_ with the following steps.\
 > If you use Window 10 Pro, go to [Docker Windows Container](#docker-windows-container). Otherwise, go to [Docker Linux Container](#docker-linux-container).
 
-> :warning: Run commands using `cmd.exe`. It's known that some commands does not work properly with MSYS2.
+> :warning: Run commands using `cmd.exe`. It's known that some commands do not work properly with MSYS2.
 
 1. Install [MSYS2](https://www.msys2.org/) and edit the `%PATH%` environment variable.
 
@@ -442,7 +442,7 @@ If the command finishes successfully, required files will be installed to your h
 
    You can skip this step if you want to link OpenCV statically.
 
-   > :bell: It can take a very long time to link OpenCV statically, because you need to build OpenCV on your local machine.\
+   > :bell: It can take a very long time to link OpenCV statically because you need to build OpenCV on your local machine.\
      For reference, it takes about 5 - 6 minutes on Ryzen 3900x (12-core, 24-thread).
 
    By default, it is assumed that OpenCV 3.4.16 is installed under `C:\opencv`.\
@@ -454,7 +454,7 @@ If the command finishes successfully, required files will be installed to your h
    nuget
    ```
 
-1. Install numpy
+1. Install NumPy
 
    ```bat
    pip install numpy --user
@@ -518,7 +518,7 @@ If the command finishes successfully, required files will be installed to your h
 
 1. Set API Level
 
-   To support older Android, you need to specify API level for NDK in `WORKSPACE` file.\
+   To support older Android, you need to specify the API level for NDK in the `WORKSPACE` file.\
    Otherwise, some symbols in `libmediapipe_jni.so` cannot be resolved and `DllNotFoundException` will be thrown at runtime.
 
    ```bzl
@@ -570,13 +570,13 @@ python build.py build --android --linkopt=-s -vv
 
 # Known Issues
 
-1. (iOS) When building native libraries for iOS, OpenCV must be installed to your Mac.
+1. (iOS) When building native libraries for iOS, OpenCV must be installed on your Mac.
 
    To be precise, `/usr/local/opt/opencv@3` (Intel Mac) or `/opt/homebrew/opt/opencv@3` directory must exist (even if it's empty).
 
-1. (iOS) In some situations, iOS Framework won't be updated.
+1. (iOS) In some situations, the iOS Framework won't be updated.
 
-   Due to [a issue with bazel](https://github.com/bazelbuild/bazel/issues/12389), we cannot determine the output path beforehand.\
+   Due to [an issue with bazel](https://github.com/bazelbuild/bazel/issues/12389), we cannot determine the output path beforehand.\
    If you have built this plugin across versions, you may encounter this problem.\
    In that case, run `python build.py clean` and try your build command again.
 
@@ -606,7 +606,7 @@ This error can occur for a variety of reasons, so it is necessary to isolate the
    You can also build and link OpenCV statically with `--opencv cmake` option instead.
 
    **Tips**\
-   In this case, when you check on [Load on startup](https://docs.unity3d.com/Manual/PluginInspector.html) and click `Apply` button, error logs like the following will be output.
+   In this case, when you check on [Load on startup](https://docs.unity3d.com/Manual/PluginInspector.html) and click the `Apply` button, error logs like the following will be output.
 
    ```txt
    Plugins: Couldn't open Packages/com.github.homuler.mediapipe/Runtime/Plugins/libmediapipe_c.so, error:  Packages/com.github.homuler.mediapipe/Runtime/Plugins/libmediapipe_c.so: undefined symbol: _ZN2cv8fastFreeEPv
@@ -753,18 +753,18 @@ See https://git-scm.com/book/en/v2/Customizing-Git-Git-Configuration#_formatting
 See the above.
 
 ## ERROR [internal] load metadata for mcr.microsoft.com/windows/servercore:ltsc2019
-You're building a Windows Docker image using Linux daemon.\
+You're building a Windows Docker image using a Linux daemon.\
 You need to switch to Windows containers first or you may be trying to create a Windows image by mistake when you meant to create a Linux image.
 
 See https://docs.docker.com/desktop/windows/#switch-between-windows-and-linux-containers for more details.
 
 ## java.io.IOException: ERROR: src/main/native/windows/process.cc(202): CreateProcessW("_command_" ...
 _command_ is often `git`.\
-This error occurs when you're building libraries on Windows and _command_ path is not resolved.\
+This error occurs when you're building libraries on Windows and the _command_ path is not resolved.\
 Make sure the path to the desired command is set in your `%PATH%`.
 
 ## java.io.IOException: Error downloading [...]: Checksum was xxx but wanted yyy
-If you changed some URLs in WORKSPACE file, you may have forgotten to change the corresponding `sha256sum` value.\
+If you changed some URLs in the WORKSPACE file, you may have forgotten to change the corresponding `sha256sum` value.\
 Otherwise, the contents may have been tampered with.
 
 ## cc_toolchain_suite '@local_config_cc//:toolchain' does not contain a toolchain for cpu 'ios_arm64'
