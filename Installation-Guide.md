@@ -612,30 +612,25 @@ This error can occur for a variety of reasons, so it is necessary to isolate the
    Plugins: Couldn't open Packages/com.github.homuler.mediapipe/Runtime/Plugins/libmediapipe_c.so, error:  Packages/com.github.homuler.mediapipe/Runtime/Plugins/libmediapipe_c.so: undefined symbol: _ZN2cv8fastFreeEPv
    ```
 
-1. Dependent libraries do not exist
+1. Dependent libraries do not exist or are not loaded
 
-   When you build an app and copy to another machine, you need to bundle dependent libraries with it.
+   When you build an app and copy it to another machine, you need to bundle dependent libraries with it.
 
    For example, when you build `libmediapipe_c.so` with `--opencv local`, OpenCV is dynamically linked to `libmediapipe_c.so`.\
-   To use this on another machine, OpenCV must be installed to the machine too.\
+   To use this on another machine, OpenCV must be installed on the machine too.\
    In this case, the recommended way is to build `libmediapipe_c.so` with `--opencv cmake` (or bundle OpenCV with your app).
 
    If you are unsure of the cause, try checking the dependent libraries using such as `ldd` command.
 
-1. Dependent libraries are not loaded
+1. When you cannot identify the cause...
 
-   On Windows, when you're using local OpenCV (i.e. `--opencv local`), `opencv_3416world.dll` must be loaded **before** `libmediapipe_c.so`.\
-   Unfortunately, currently no easy way to do this is known.\
-   As a workaround, try loading both `opencv_3416world.dll` and `libmediapipe_c.dll` on startup.
+   If the error occurs on UnityEditor, try loading `{lib}mediapipe_c.{so,dylib,dll}` on startup.
 
    ![load-on-startup](https://user-images.githubusercontent.com/4690128/135591282-8a2011b1-9ae8-4a6a-a5fb-cc3a21f1125f.png)
 
-   `DllNotFoundException` will be thrown even after restarting UnityEditor, but you can ignore it safely if everything else is going well.\
-   If you still cannot run sample scenes, the cause is probably something else.
+   `DllNotFoundException` should be thrown right after that, and if you're lucky, the error message will be more verbose now.
 
-1. When you cannot identify the cause...
-
-   Try loading the library (on your target device) by yourself.
+   Otherwise, try loading the library (on your target device) by yourself using tools or code like below.
 
    <details>
    <summary>Android</summary>
