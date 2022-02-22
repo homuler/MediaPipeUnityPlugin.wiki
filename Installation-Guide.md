@@ -758,6 +758,41 @@ You need to switch to Windows containers first or you may be trying to create a 
 
 See https://docs.docker.com/desktop/windows/#switch-between-windows-and-linux-containers for more details.
 
+## Error fetching repository: java.io.IOException: ... Unable to read the Android SDK at ..., the path may be invalid. Is the path in android_sdk_repository() or ANDROID_HOME set correctly?
+If you're building Android libraries, see [Android Configuration](#android-configuration).\
+Otherwise, comment out `android_ndk_repository` and `android_sdk_repository` in the `WORKSPACE` file.
+
+```diff
+diff --git a/WORKSPACE b/WORKSPACE
+index b8080ea..f9497ee 100644
+--- a/WORKSPACE
++++ b/WORKSPACE
+@@ -324,17 +324,17 @@ http_archive(
+ )
+ 
+ # You may run setup_android.sh to install Android SDK and NDK.
+-android_ndk_repository(
+-    name = "androidndk",
++# android_ndk_repository(
++#    name = "androidndk",
+     # If you need to support older versions of Android, please specify the API Level.
+     # Otherwise, some symbols in libmediapipe_jni.so cannot be resolved and `DllNotFoundException` will be thrown.
+ 
+     # api_level = 21,
+-)
++# )
+ 
+-android_sdk_repository(
+-    name = "androidsdk",
+-)
++# android_sdk_repository(
++#     name = "androidsdk",
++# )
+ 
+ # iOS basic build deps.
+
+```
+
 ## java.io.IOException: ERROR: src/main/native/windows/process.cc(202): CreateProcessW("_command_" ...
 _command_ is often `git`.\
 This error occurs when you're building libraries on Windows and the _command_ path is not resolved.\
