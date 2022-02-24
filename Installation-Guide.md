@@ -758,7 +758,7 @@ You need to switch to Windows containers first or you may be trying to create a 
 
 See https://docs.docker.com/desktop/windows/#switch-between-windows-and-linux-containers for more details.
 
-## Error fetching repository: java.io.IOException: ... Unable to read the Android SDK at ..., the path may be invalid. Is the path in android_sdk_repository() or ANDROID_HOME set correctly?
+## Unable to read the Android SDK at ..., the path may be invalid. Is the path in android_sdk_repository() or ANDROID_HOME set correctly?
 If you're building Android libraries, see [Android Configuration](#android-configuration).\
 Otherwise, comment out `android_ndk_repository` and `android_sdk_repository` in the `WORKSPACE` file.
 
@@ -792,6 +792,9 @@ index b8080ea..f9497ee 100644
  # iOS basic build deps.
 
 ```
+
+## Either the path attribute of android_ndk_repository or the ANDROID_NDK_HOME environment variable must be set.
+See the above.
 
 ## java.io.IOException: ERROR: src/main/native/windows/process.cc(202): CreateProcessW("_command_" ...
 _command_ is often `git`.\
