@@ -460,12 +460,6 @@ If the command finishes successfully, the required files will be installed on yo
    pip install numpy --user
    ```
 
-1. Set `PYTHON_BIN_PATH`
-
-   ```bat
-   set PYTHON_BIN_PATH=C:\path\to\python.exe
-   ```
-
 1. Run [build command](#build-command)
 
    ```bat
