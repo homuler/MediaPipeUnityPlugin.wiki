@@ -752,9 +752,11 @@ You need to switch to Windows containers first or you may be trying to create a 
 
 See https://docs.docker.com/desktop/windows/#switch-between-windows-and-linux-containers for more details.
 
-## Unable to read the Android SDK at ..., the path may be invalid. Is the path in android_sdk_repository() or ANDROID_HOME set correctly?
-If you're building Android libraries, see [Android Configuration](#android-configuration).\
-Otherwise, comment out `android_ndk_repository` and `android_sdk_repository` in the `WORKSPACE` file.
+## Either the path attribute of android_ndk_repository or the ANDROID_NDK_HOME environment variable must be set.
+If you're building Android libraries, see [Android Configuration(#android-configuration).
+
+Otherwise, if `ANDROID_HOME` or `ANDROID_NDK_HOME` are set, unset them.
+If the error still occurs, remove or comment out `android_ndk_repository` and `android_sdk_repository` in the `WORKSPACE` file.
 
 ```diff
 diff --git a/WORKSPACE b/WORKSPACE
@@ -787,7 +789,7 @@ index b8080ea..f9497ee 100644
 
 ```
 
-## Either the path attribute of android_ndk_repository or the ANDROID_NDK_HOME environment variable must be set.
+## Unable to read the Android SDK at ..., the path may be invalid. Is the path in android_sdk_repository() or ANDROID_HOME set correctly?
 See the above.
 
 ## java.io.IOException: ERROR: src/main/native/windows/process.cc(202): CreateProcessW("_command_" ...
