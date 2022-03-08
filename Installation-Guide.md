@@ -365,10 +365,6 @@ If the command finishes successfully, the required files will be installed on yo
 1. Build a Docker image
 
    ```bat
-   Rem You may skip applying a patch depending on your machine settings.
-   Rem See https://serverfault.com/questions/1052963/pacman-doesnt-work-in-docker-image for more details.
-   git apply docker/linux/x86_64/pacman.patch
-
    docker build -t mediapipe_unity:linux . -f docker/linux/x86_64/Dockerfile
    ```
 
