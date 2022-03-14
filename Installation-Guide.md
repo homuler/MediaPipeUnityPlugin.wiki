@@ -210,7 +210,7 @@ If you are using another distribution, please replace some of the commands.
    brew install nuget
    ```
 
-1. (For iOS) Install Xcode using App Store
+1. Install Xcode using App Store
 
    After that, install the Command Line Tools, too.
 
