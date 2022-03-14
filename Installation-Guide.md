@@ -215,6 +215,8 @@ If you are using another distribution, please replace some of the commands.
    After that, install the Command Line Tools, too.
 
    ```sh
+   sudo xcodebuild -license # if not agreed to the license yet
+   sudo xcode-select -s /Applications/Xcode.app
    xcode-select --install
    ```
 
@@ -288,6 +290,8 @@ If you are using another distribution, please replace some of the commands.
    After that, install the Command Line Tools, too.
 
    ```sh
+   sudo xcodebuild -license # if not agreed to the license yet
+   sudo xcode-select -s /Applications/Xcode.app
    xcode-select --install
    ```
 
