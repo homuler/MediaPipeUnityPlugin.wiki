@@ -23,7 +23,7 @@ This repository does not contain required libraries (e.g. `libmediapipe_c.so`, `
 If Docker is not available, the below commands/tools/libraries are required.
 
 - Python >= 3.9.0
-- Bazel >= 3.7.2 (tested against 4.2.1)
+- Bazelisk (tested against Bazel 5.0.0)
 - GCC/G++ >= 8.0.0 (Linux, macOS)
 - NuGet (tested against 5.10.0.7240)
 
