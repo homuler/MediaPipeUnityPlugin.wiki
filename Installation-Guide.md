@@ -492,20 +492,11 @@ If the command finishes successfully, the required files will be installed on yo
 
    ![Android Studio (SDK Tools)](https://user-images.githubusercontent.com/4690128/144735652-21339ab0-5a45-4277-b7ee-39d106b5e1e6.png)
 
-1. Install JDK (>= 8)
-
-   You can [install OpenJDK](https://developer.android.com/studio/intro/studio-config#jdk) with Android Studio.
-
 1. Set environment variables
 
    - Linux/macOS
 
      ```sh
-     # Set JAVA_HOME. Don't include extra directories
-     #   GOOD: $HOME/.jdks/openjdk-17.0.1/
-     #   BAD:  $HOME/.jdks/openjdk-17.0.1/bin
-     export JAVA_HOME=/path/to/JDK
-
      # Set ANDROID_HOME
      # This directory should contain directories such as `platforms` and `platform-tools`.
      export ANDROID_HOME=/path/to/SDK
@@ -521,14 +512,11 @@ If the command finishes successfully, the required files will be installed on yo
 
 1. Set API Level
 
-   To support older Android, you need to specify the API level for NDK in the `WORKSPACE` file.\
+   To support older Android, you need to specify the API level for NDK when running `build.py`.\
    Otherwise, some symbols in `libmediapipe_jni.so` cannot be resolved and `DllNotFoundException` will be thrown at runtime.
 
-   ```bzl
-   android_ndk_repository(
-     name = "androidndk",
-     api_level = 21, # add this line
-   )
+   ```sh
+   python build.py build --android arm64 --android_ndk_api_level 21 -vv
    ```
 
 # Build Script
