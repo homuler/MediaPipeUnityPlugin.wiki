@@ -197,9 +197,12 @@ If you are using another distribution, please replace some of the commands.
 
    ```sh
    brew install python
+   export PATH=$PATH:"$(brew --prefix)/opt/python/libexec/bin"
 
    # Python version must be >= 3.9.0
-   sudo ln -s -f /usr/local/bin/python3.9 /usr/local/bin/python
+   python --version
+   # Python 3.9.x
+
    pip3 install --user six numpy
    ```
 
@@ -247,9 +250,12 @@ If you are using another distribution, please replace some of the commands.
 
    ```sh
    brew install python
+   export PATH=$PATH:"$(brew --prefix)/opt/python/libexec/bin"
 
-   python3.9 --version
+   # Python version must be >= 3.9.0
+   python --version
    # Python 3.9.x
+
    pip3 install --user six numpy
    ```
 
@@ -283,6 +289,9 @@ If you are using another distribution, please replace some of the commands.
    # NOTE: The below command must be executed after `PATH` is exported.
    #       Otherwise, when you run `brew`, `/usr/local/Homebrew/bin/brew` (x86_64 version) will be run.
    eval "$(/opt/homebrew/bin/brew shellenv)"
+
+   # Set Python path
+   export PATH=$PATH:"$(brew --prefix)/opt/python/libexec/bin"
    ```
 
 1. Install Xcode using App Store
