@@ -335,7 +335,7 @@ If you are using another distribution, please replace some of the commands.
    ```bat
    Rem Run with `Packages` directory mounted to the container
    Rem Specify `--cpus` and `--memory` options according to your machine.
-   docker run --cpus=8 --memory=12g ^
+   docker run --cpus=16 --memory=32g ^
        --mount type=bind,src=%CD%\Packages,dst=C:\mediapipe\Packages ^
        --mount type=bind,src=%CD%\Assets,dst=C:\mediapipe\Assets ^
        -it mediapipe_unity:windows
@@ -386,7 +386,7 @@ If the command finishes successfully, the required files will be installed on yo
    ```bat
    Rem Run with `Packages` directory mounted to the container
    Rem Specify `--cpus` and `--memory` options according to your machine.
-   docker run --cpus=16 --memory=8g ^
+   docker run --cpus=16 --memory=16g ^
        --mount type=bind,src=%CD%\Packages,dst=/home/mediapipe/Packages ^
        --mount type=bind,src=%CD%\Assets,dst=/home/mediapipe/Assets ^
        -it mediapipe_unity:linux
