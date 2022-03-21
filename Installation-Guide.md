@@ -362,7 +362,7 @@ If you are using another distribution, please replace some of the commands.
    ```bat
    python build.py build --desktop cpu --opencv cmake -vv
    Rem or if you'd like to link OpenCV dynamically
-   python build.py build --desktop cpu --include_opencv_libs -vv
+   python build.py build --desktop cpu -vv
    ```
 
 If the command finishes successfully, the required files will be installed on your host machine.
@@ -474,7 +474,7 @@ If the command finishes successfully, the required files will be installed on yo
    ```bat
    python build.py build --desktop cpu --opencv=cmake -v
    Rem or if you'd like to use local OpenCV
-   python build.py build --desktop cpu --include_opencv_libs -v
+   python build.py build --desktop cpu -v
    ```
 
 ## Android Configuration
@@ -541,8 +541,7 @@ python build.py build --desktop gpu -vv
 python build.py build --desktop gpu --opencv cmake -vv
 
 # Build for Desktop with GPU disabled.
-# On Windows, you need to copy OpenCV shared libraries (i.e. `opencv_world3416.dll`) to `Packages` as follows.
-python build.py build --desktop cpu --include_opencv_libs -vv
+python build.py build --desktop cpu -vv
 
 # Build for Desktop, Android, and iOS
 python build.py build --desktop cpu --android arm64 --ios arm64 -vv
