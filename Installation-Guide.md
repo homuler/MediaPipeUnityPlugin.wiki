@@ -555,7 +555,7 @@ python build.py build -c dbg --android arm64 -vv
 
 # Omit all symbol information.
 # This can significantly reduce the library size.
-python build.py build --android --linkopt=-s -vv
+python build.py build --android arm64 --linkopt=-s -vv
 ```
 
 # Known Issues
