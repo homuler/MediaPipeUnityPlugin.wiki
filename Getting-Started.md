@@ -37,7 +37,7 @@ var calculatorGraph = new CalculatorGraph(config);
 > :bulb: With the latter method, you can manipulate `CalculatorGraphConfig` freely, so you can modify the config dynamically.
 
 #### GPU Compute
-To enable GPU compute, you need to set `GpuResources`.
+To enable GPU computing, you need to set `GpuResources`.
 See [GpuResources](#gpuresources) for more information on how to initialize `GpuResources`.
 
 ```cs
@@ -61,7 +61,7 @@ Now you can start running your `CalculatorGraph`!
 calculatorGraph.StartRun().AssertOk();
 ```
 
-If your graph can receive `SidePacket`, you can set here.
+If your graph can receive `SidePacket`, you can set it here.
 
 ```cs
 var sidePacket = new SidePacket();
@@ -82,7 +82,7 @@ var timestamp = new Timestamp(0);
 calculatorGraph.AddPacketToInputStream("in", new StringPacket("Hello World!", timestamp)).AssertOk();
 ```
 
-See [`Timestamp`] to know how to setup `Timestamp`.
+See [`Timestamp`] to know how to set up `Timestamp`.
 
 ### Receive Output Packets
 Now that you have sent inputs to `CalculatorGraph`, you can finally receive the outputs.\
@@ -102,7 +102,7 @@ The above code is so simple, but in fact, there are many things to keep in mind 
 Please refer to [Advanced Topics](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Advanced-Topics#getting-output-from-stream) for more details.
 
 ### Dispose `CalculatorGraph`
-If your work is done, dispose `CalculatorGraph` to free up resources.
+If your work is done, dispose of `CalculatorGraph` to free up resources.
 
 First, close the input source.
 
