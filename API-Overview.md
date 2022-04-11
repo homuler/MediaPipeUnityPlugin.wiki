@@ -103,7 +103,77 @@ calculatorGraph.WaitUntilDone().AssertOk();
 calculatorGraph.Dispose();
 ```
 
-## `Status`/`StatusOr`
+## `Status`
+Many APIs return `Status`, which is a wrapper of `absl::Status`.
+
+> [absl/status/status.h](https://github.com/abseil/abseil-cpp/blob/e854df09dfcb35056c1d42420028648ee0ebebaf/absl/status/status.h)
+> ```cpp
+> // absl::Status
+> //
+> // The `absl::Status` class is generally used to gracefully handle errors
+> // across API boundaries (and in particular across RPC boundaries). Some of
+> // these errors may be recoverable, but others may not. Most
+> // functions which can produce a recoverable error should be designed to return
+> // either an `absl::Status` (or the similar `absl::StatusOr<T>`, which holds
+> // either an object of type `T` or an error).
+> ```
+
+### Initialization
+```cs
+// When it's successful
+var okStatus = Status.Ok();
+
+// When an error occurs
+var errorStatus = Status.FailedPrecondition("the reason here");
+```
+
+### Validation
+```cs
+status.AssertOk(); // throws if it's not OK
+
+if (status.Ok()) // this line won't throw
+{
+  // do something
+}
+else
+{
+  Debug.Log(status.ToString()); // log the error message
+}
+```
+
+## `StatusOr<T>`
+`StatusOr<T>` is similar to `Status`.
+
+> [absl/status/statusor.h](https://github.com/abseil/abseil-cpp/blob/e854df09dfcb35056c1d42420028648ee0ebebaf/absl/status/statusor.h)
+> ```cpp
+> // absl::StatusOr<T>
+> //
+> // The `absl::StatusOr<T>` class template is a union of an `absl::Status` object
+> // and an object of type `T`. The `absl::StatusOr<T>` models an object that is
+> // either a usable object, or an error (of type `absl::Status`) explaining why
+> // such an object is not present. An `absl::StatusOr<T>` is typically the return
+> // value of a function which may fail.
+> ```
+
+### Initialization
+There is no case where you need to initialize `StatusOr<T>` instances directly.
+
+### Validation
+```cs
+// Some APIs return a `StatusOr<T>` instance.
+// NOTE: `StatusOrGpuResources` is `StatusOr<GpuResources>`
+StatusOrGpuResources statusOrGpuResources = GpuResources.Create();
+
+// `StatusOr<T>#status` returns the internal `Status`.
+statusOrGpuResources.status.AssertOk();
+
+// `StatusOr<T>#Ok` returns true iff it's OK
+if (statusOrGpuResources.Ok())
+{
+  // `StatusOr<T>#Value` returns the internal value if it's OK.
+  var value = statusOrGpuResources.Value();
+}
+```
 
 ## `Timestamp`
 
