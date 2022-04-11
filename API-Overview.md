@@ -103,6 +103,8 @@ calculatorGraph.WaitUntilDone().AssertOk();
 calculatorGraph.Dispose();
 ```
 
+## `CalculatorGraphConfig`
+
 ## `Status`
 Many APIs return `Status`, which is a wrapper of `absl::Status`.
 
