@@ -143,6 +143,7 @@ calculatorGraph.StartRun();
 
 ### `GpuResources`
 You can initialize `GpuResources` using `GpuResources.Create`.
+See also [mediapipe/gpu/gpu_shared_data_internal.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gpu_shared_data_internal.h).
 
 ```cs
 var statusOrGpuResources = GpuResources.Create();
@@ -190,7 +191,59 @@ class GpuInitializer
 }
 ```
 
+### `GpuBuffer`
+
+
 ### `GlCalculatorHelper`
+> [mediapipe/gpu/gl_calculator_helper.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gl_calculator_helper.h)
+> ```cpp
+> // Helper class that manages OpenGL contexts and operations.
+> // Calculators that implement an image filter, taking one input stream of
+> // frames and producing one output stream of frame, should subclass
+> // GlSimpleCalculatorBase instead of using GlCalculatorHelper directly.
+> // Direct use of this class is recommended for calculators that do not fit
+> // that mold (e.g. calculators that combine two video streams).
+> ```
+
+This class is useful when you'd like to manipulate a `GpuBuffer` instance.
+
+#### Initialization
+```cs
+var gpuResources = GpuResources.Create().Value();
+var glCalculatorHelper = new GlCalculatorHelper();
+glCalculatorHelper.InitializeForTest(gpuResources);
+```
+
+#### Examples
+1. Convert `ImageFrame` to `GpuBuffer` and send it to your `CalculatorGraph`[^1].
+
+   cf. [mediapipe/examples/desktop/demo_run_graph_main_gpu.cc](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/examples/desktop/demo_run_graph_main_gpu.cc#L124-L137).
+
+   ```cs
+   var timestamp = new Timestamp(0);
+   glCalculatorHelper.RunInGlContext(() => {
+     var texture = glCalculatorHelper.CreateSourceTexture(imageFrame);
+     var gpuBuffer = texture.GetGpuBufferFrame();
+
+     Gl.Flush();
+     texture.Release();
+
+     return calculatorGraph.AddPacketToInputStream("in", new GpuBufferPacket(gpuBuffer, timestamp));
+   });
+   ```
+
+2. Build a `GpuBuffer` instance from a `Texture`.
+
+   ```cs
+   // NOTE: For this to work, Unity and MediaPipe must share the OpenGL ES context
+   var glContext = glCalculatorHelper.GetGlContext();
+   var textureName = (uint)texture.GetNativeTexturePtr();
+   var gpuBufferFormat = GpuBufferFormat.kBGRA32;
+   var glTextureBuffer = new GlTextureBuffer(textureName, texture.width, texture.height, GpuBufferFormat.kBGRA32, YourDeletionCallback, glContext);
+   var gpuBuffer = new GpuBuffer(glTextureBuffer);
+   ```
+
+[^1]: You should usually use the `ImageFrameToGpuBufferCaclulator` to do this.
 
 # Importing to existing projects
 
