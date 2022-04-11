@@ -37,9 +37,9 @@ var calculatorGraph = new CalculatorGraph(config);
 
 > :bulb: With the latter method, you can manipulate `CalculatorGraphConfig` freely, so you can modify the config dynamically.
 
-##### GPU Compute
-To enable GPU computing, you need to set `GpuResources`.
-See [GpuResources](#gpuresources) for more information on how to initialize `GpuResources`.
+##### GPU
+To enable GPU compute, you need to set up `GpuResources`.
+See [GPU Compute](#gpucompute) for more information on how to initialize `GpuResources`.
 
 ```cs
 var gpuResources = GpuResources.Create().Value();
@@ -47,7 +47,7 @@ calculatorGraph.SetGpuResources(gpuResources);
 ```
 
 #### Setup Output Streams
-Once the initialization is done, you can run `CalculatorGraph`, but you still need to do some work before running to receive the output.\
+Once the initialization is done, you can run `CalculatorGraph`, but you still need to do some work to receive the output before running.\
 This section shows how to configure `OutputStreamPoller`. For other options, please refer to [Advanced Topics](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Advanced-Topics#getting-output-from-stream).
 
 ```cs
