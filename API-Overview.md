@@ -105,6 +105,8 @@ calculatorGraph.Dispose();
 
 ## CalculatorGraphConfig
 
+## ImageFrame
+
 ## Status
 Many APIs return `Status`, which is a wrapper of `absl::Status`.
 
@@ -212,6 +214,10 @@ When working with output packets, you may want to know their timestamps.
 ```cs
 var microsec = timestamp.Microseconds(); // Get the value in microseconds.
 ```
+
+## ResourceManager
+
+## Protocol Buffers
 
 ## GPU compute
 If GPU compute is supported on your target platform, you can enable it.
@@ -356,3 +362,5 @@ glCalculatorHelper.InitializeForTest(gpuResources);
    See `GpuBuffer`(#gpubuffer).
 
 [^1]: You should usually use the `ImageFrameToGpuBufferCaclulator` to do this.
+
+### GlSyncPoint
