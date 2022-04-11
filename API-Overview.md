@@ -176,6 +176,38 @@ if (statusOrGpuResources.Ok())
 ```
 
 ## `Timestamp`
+Each `Packet` has its `Timestamp`.\
+When sending input packets to MediaPipe, the correct timestamp must be set for each packet.
+
+> [mediapipe/framework/timestamp.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/timestamp.h)
+> ```cpp
+> // A class which represents a timestamp in the calculator framework.
+> // There are several special values which can only be created with the
+> // static functions provided in this class.
+> ```
+
+### Initialization
+There are 2 things that must be observed
+
+1. The underlying value is in microseconds.
+1. The timestamp value of the new packet must be greater than the previous packets.
+
+It is usually a good idea to use elapsed microseconds since the start as the timestamp value.
+
+```cs
+var stopwatch = new System.Diagnostics.Stopwatch();
+stopwatch.Start();
+
+var currentTimestampMicrosec = stopwatch.ElapsedTicks / (TimeSpan.TicksPerMillisecond / 1000);
+var timestamp = new Timestamp(currentTimestampMicrosec);
+```
+
+### Get its value
+When working with output packets, you may want to know their timestamps.
+
+```cs
+var microsec = timestamp.Microseconds(); // Get the value in microseconds.
+```
 
 ## GPU compute
 If GPU compute is supported on your target platform, you can enable it.
