@@ -6,7 +6,7 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
 
 > :warning: MediaPipe does not publish API documentation (AFAIK), so it is possible that the usage described in this wiki is incorrect.
 
-## `CalculatorGraph`
+## CalculatorGraph
 > [mediapipe/framework/calculator_graph.h](https://github.com/google/mediapipe/blob/cf101e62a9d49a51be76836b2b8e5ba5c06b5da0/mediapipe/framework/calculator_graph.h)
 > ```cpp
 > // The class representing a DAG of calculator nodes.
@@ -76,7 +76,7 @@ var timestamp = new Timestamp(0);
 calculatorGraph.AddPacketToInputStream("in", new StringPacket("Hello World!", timestamp)).AssertOk();
 ```
 
-See [`Timestamp`](#timestamp) to know how to set up `Timestamp`.
+See [Timestamp](#timestamp) to know how to set up `Timestamp`.
 
 #### Fetch Output Packets
 
@@ -103,9 +103,9 @@ calculatorGraph.WaitUntilDone().AssertOk();
 calculatorGraph.Dispose();
 ```
 
-## `CalculatorGraphConfig`
+## CalculatorGraphConfig
 
-## `Status`
+## Status
 Many APIs return `Status`, which is a wrapper of `absl::Status`.
 
 > [absl/status/status.h](https://github.com/abseil/abseil-cpp/blob/e854df09dfcb35056c1d42420028648ee0ebebaf/absl/status/status.h)
@@ -143,7 +143,7 @@ else
 }
 ```
 
-## `StatusOr<T>`
+## StatusOr<T>
 `StatusOr<T>` is similar to `Status`.
 
 > [absl/status/statusor.h](https://github.com/abseil/abseil-cpp/blob/e854df09dfcb35056c1d42420028648ee0ebebaf/absl/status/statusor.h)
@@ -177,7 +177,9 @@ if (statusOrGpuResources.Ok())
 }
 ```
 
-## `Timestamp`
+## Packet<T>
+
+## Timestamp
 Each `Packet` has its `Timestamp`.\
 When sending input packets to MediaPipe, the correct timestamp must be set for each packet.
 
@@ -223,7 +225,7 @@ calculatorGraph.SetGpuResources(gpuResources);
 calculatorGraph.StartRun();
 ```
 
-### `GpuResources`
+### GpuResources
 You can initialize `GpuResources` using `GpuResources.Create`.\
 See also [mediapipe/gpu/gpu_shared_data_internal.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gpu_shared_data_internal.h).
 
@@ -273,7 +275,7 @@ class GpuInitializer
 }
 ```
 
-### `GpuBuffer`
+### GpuBuffer
 > [mediapipe/gpu/gpu_buffer.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gpu_buffer.h)
 > ```cpp
 > // This class wraps a platform-specific buffer of GPU data.
@@ -311,7 +313,7 @@ class Foo
 }
 ```
 
-### `GlCalculatorHelper`
+### GlCalculatorHelper
 > [mediapipe/gpu/gl_calculator_helper.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gl_calculator_helper.h)
 > ```cpp
 > // Helper class that manages OpenGL contexts and operations.
