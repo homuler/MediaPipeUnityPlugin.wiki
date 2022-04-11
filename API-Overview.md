@@ -37,7 +37,7 @@ var calculatorGraph = new CalculatorGraph(config);
 
 #### Enable GPU Compute 
 When your target platform supports GPU compute, you can make use of it.
-See [GPU Compute](#gpucompute) for more details.
+See [GPU Compute](#gpu-compute) for more details.
 
 ```cs
 var gpuResources = GpuResources.Create().Value();
