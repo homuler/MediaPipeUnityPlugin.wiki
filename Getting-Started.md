@@ -5,7 +5,8 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
 
 > :warning: MediaPipe does not publish API documentation (AFAIK), so it is possible that the usage described in this wiki is incorrect.
 
-## `CalculatorGraph`
+## MediaPipe API
+### `CalculatorGraph`
 > [mediapipe/framework/calculator_graph.h](https://github.com/google/mediapipe/blob/cf101e62a9d49a51be76836b2b8e5ba5c06b5da0/mediapipe/framework/calculator_graph.h)
 > ```cpp
 > // The class representing a DAG of calculator nodes.
@@ -16,7 +17,7 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
 > // the graph runs).
 > ```
 
-### Initialization
+#### Initialization
 To run `CalculatorGraph`, you need to initialize it.
 
 The simplest way is to initialize an instance with a text representing `CalculatorGraphConfig`.
@@ -36,7 +37,7 @@ var calculatorGraph = new CalculatorGraph(config);
 
 > :bulb: With the latter method, you can manipulate `CalculatorGraphConfig` freely, so you can modify the config dynamically.
 
-#### GPU Compute
+##### GPU Compute
 To enable GPU computing, you need to set `GpuResources`.
 See [GpuResources](#gpuresources) for more information on how to initialize `GpuResources`.
 
@@ -45,7 +46,7 @@ var gpuResources = GpuResources.Create().Value();
 calculatorGraph.SetGpuResources(gpuResources);
 ```
 
-### Setup Output Streams
+#### Setup Output Streams
 Once the initialization is done, you can run `CalculatorGraph`, but you still need to do some work before running to receive the output.\
 This section shows how to configure `OutputStreamPoller`. For other options, please refer to [Advanced Topics](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Advanced-Topics#getting-output-from-stream).
 
@@ -54,7 +55,7 @@ This section shows how to configure `OutputStreamPoller`. For other options, ple
 var poller = calculatorGraph.AddOutputStreamPoller<string>("out", true).Value();
 ```
 
-### Start Running
+#### Start Running
 Now you can start running your `CalculatorGraph`!
 
 ```cs
@@ -72,7 +73,7 @@ sidePacket.Emplace("with_attention", new BoolPacket(true));
 calculatorGraph.StartRun(sidePacket).AssertOk();
 ```
 
-### Send Input Packets
+#### Send Input Packets
 In order to actually make `CalculatorGraph` do meaningful work, you need to stream `Packet`s into the input stream.
 
 ```cs
@@ -84,7 +85,7 @@ calculatorGraph.AddPacketToInputStream("in", new StringPacket("Hello World!", ti
 
 See [`Timestamp`] to know how to set up `Timestamp`.
 
-### Receive Output Packets
+#### Receive Output Packets
 Now that you have sent inputs to `CalculatorGraph`, you can finally receive the outputs.\
 This section shows how to use `OutputStreamPoller` to receive outputs.
 
@@ -101,7 +102,7 @@ if (poller.Next(packet))
 The above code is so simple, but in fact, there are many things to keep in mind here.\
 Please refer to [Advanced Topics](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Advanced-Topics#getting-output-from-stream) for more details.
 
-### Dispose `CalculatorGraph`
+#### Dispose `CalculatorGraph`
 If your work is done, dispose of `CalculatorGraph` to free up resources.
 
 First, close the input source.
@@ -124,11 +125,72 @@ calculatorGraph.WaitUntilDone().AssertOk();
 calculatorGraph.Dispose();
 ```
 
-## `GpuResources`
-
 ## `Status`/`StatusOr`
 
 ## `Timestamp`
+
+## GPU compute
+If GPU compute is supported on your target platform, you can enable it.
+To make use of GPU, you need to initialize `GpuResources` and set it to your `CalculatorGraph`.
+
+```cs
+var gpuResources = GpuResources.Create().Value();
+calculatorGraph.SetGpuResources(gpuResources);
+
+// `SetGpuResources` must be called before calling `StartRun`.
+calculatorGraph.StartRun();
+```
+
+### `GpuResources`
+You can initialize `GpuResources` using `GpuResources.Create`.
+
+```cs
+var statusOrGpuResources = GpuResources.Create();
+statusOrGpuResources.status.AssertOk(); // throws if GPU computing is not supported.
+
+var gpuResources = statusOrGpuResources.Value();
+```
+
+When the [Graphics API](https://docs.unity3d.com/Manual/GraphicsAPIs.html) is OpenGL ES, you can share the context with MediaPipe (cf. https://google.github.io/mediapipe/framework_concepts/gpu.html#opengl-es-support).
+
+```cs
+// NOTE: The following code is a bit hackish. If you know a better way, please let us know!
+
+using Mediapipe;
+using System.Collections;
+using UnityEngine;
+
+class GpuInitializer
+{
+  private static IntPtr _CurrentContext = IntPtr.Zero;
+  private static bool _IsContextInitialized = false;
+
+  private delegate void PluginCallback(int eventId);
+
+  [AOT.MonoPInvokeCallback(typeof(PluginCallback))]
+  private static void GetCurrentContext(int eventId) {
+    _CurrentContext = Egl.GetCurrentContext(); // This API is ported by this plugin.
+    _IsContextInitialized = true;
+  }
+
+  public IEnumerator Initialize()
+  {
+    // You need to get the current context first.
+    PluginCallback callback = GetCurrentContext;
+
+    var fp = Marshal.GetFunctionPointerForDelegate(callback);
+    GL.IssuePluginEvent(fp, 1);
+
+    yield return new WaitUntil(() => _IsContextInitialized);
+
+    // Call `GpuResources.Create` with the current context.
+    var statusOrGpuResources = GpuResources.Create(_CurrentContext);
+    // ...
+  }
+}
+```
+
+### `GlCalculatorHelper`
 
 # Importing to existing projects
 
