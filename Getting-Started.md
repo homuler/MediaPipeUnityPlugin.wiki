@@ -206,7 +206,8 @@ In most cases, you don't need to use `GpuBuffer` APIs on Unity, but when Unity c
 
 var glContext = glCalculatorHelper.GetGlContext();
 var glBufferFormat = GpuBufferFormat.kBGRA32; // BGRA32 is the only supported format currently.
-var glTextureBuffer = new GlTextureBuffer((uint)texture.GetNativeTexturePtr(), texture.width, texture.height, glBufferFormat, Foo.OnRelease, glContext);
+var glTextureBuffer = new GlTextureBuffer((uint)texture.GetNativeTexturePtr(), texture.width, texture.height,
+                                          glBufferFormat, Foo.OnRelease, glContext);
 var gpuBuffer = new GpuBuffer(glTextureBuffer);
 
 class Foo
