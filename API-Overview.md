@@ -38,7 +38,7 @@ var calculatorGraph = new CalculatorGraph(config);
 > :bulb: With the latter method, you can manipulate `CalculatorGraphConfig` freely, so you can modify the config dynamically.
 
 ### GPU
-To enable GPU compute, you need to set up `GpuResources`.
+To enable GPU compute, you need to set up `GpuResources` before running the `CalcluatorGraph`.
 See [GPU Compute](#gpucompute) for more information on how to initialize `GpuResources`.
 
 ```cs
