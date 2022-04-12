@@ -281,44 +281,6 @@ class GpuInitializer
 }
 ```
 
-### GpuBuffer
-> [mediapipe/gpu/gpu_buffer.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gpu_buffer.h)
-> ```cpp
-> // This class wraps a platform-specific buffer of GPU data.
-> // An instance of GpuBuffer acts as an opaque reference to the underlying
-> // data object.
-> ```
-
-In most cases, you don't need to use `GpuBuffer` APIs on Unity, but when Unity shares its OpenGL ES context with MediaPipe, you may want to use them for performance (see also [`GpuResources`](#gpuresources)).
-
-```cs
-// Texture texture = your_source_texture;
-
-var glTextureName = (uint)texture.GetNativeTexturePtr();
-var glBufferFormat = GpuBufferFormat.kBGRA32; // BGRA32 is the only supported format currently.
-var glContext = glCalculatorHelper.GetGlContext();
-var glTextureBuffer = new GlTextureBuffer(glTextureName, texture.width, texture.height,
-                                          glBufferFormat, Foo.OnRelease, glContext);
-var gpuBuffer = new GpuBuffer(glTextureBuffer);
-
-class Foo
-{
-  // NOTE: To support IL2CPP, DeletionCallback must be static.
-  [AOT.MonoPInvokeCallback(typeof(GlTextureBuffer.DeletionCallback))]
-  private static void OnRelease(uint textureName, IntPtr syncTokenPtr)
-  {
-    if (syncTokenPtr == IntPtr.Zero)
-    {
-      return;
-    }
-    using (var glSyncToken = new GlSyncPoint(syncTokenPtr))
-    {
-      glSyncToken.Wait();
-    }
-  }
-}
-```
-
 ### GlCalculatorHelper
 > [mediapipe/gpu/gl_calculator_helper.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gl_calculator_helper.h)
 > ```cpp
@@ -362,6 +324,44 @@ glCalculatorHelper.InitializeForTest(gpuResources);
    See `GpuBuffer`(#gpubuffer).
 
 [^1]: You should usually use the `ImageFrameToGpuBufferCaclulator` to do this.
+
+### GpuBuffer
+> [mediapipe/gpu/gpu_buffer.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gpu_buffer.h)
+> ```cpp
+> // This class wraps a platform-specific buffer of GPU data.
+> // An instance of GpuBuffer acts as an opaque reference to the underlying
+> // data object.
+> ```
+
+In most cases, you don't need to use `GpuBuffer` APIs on Unity, but when Unity shares its OpenGL ES context with MediaPipe, you may want to use them for performance (see also [`GpuResources`](#gpuresources)).
+
+```cs
+// Texture texture = your_source_texture;
+
+var glTextureName = (uint)texture.GetNativeTexturePtr();
+var glBufferFormat = GpuBufferFormat.kBGRA32; // BGRA32 is the only supported format currently.
+var glContext = glCalculatorHelper.GetGlContext();
+var glTextureBuffer = new GlTextureBuffer(glTextureName, texture.width, texture.height,
+                                          glBufferFormat, Foo.OnRelease, glContext);
+var gpuBuffer = new GpuBuffer(glTextureBuffer);
+
+class Foo
+{
+  // NOTE: To support IL2CPP, DeletionCallback must be static.
+  [AOT.MonoPInvokeCallback(typeof(GlTextureBuffer.DeletionCallback))]
+  private static void OnRelease(uint textureName, IntPtr syncTokenPtr)
+  {
+    if (syncTokenPtr == IntPtr.Zero)
+    {
+      return;
+    }
+    using (var glSyncToken = new GlSyncPoint(syncTokenPtr))
+    {
+      glSyncToken.Wait();
+    }
+  }
+}
+```
 
 ### GlSyncPoint
 > [mediapipe/gpu/gl_context.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gl_context.h)
