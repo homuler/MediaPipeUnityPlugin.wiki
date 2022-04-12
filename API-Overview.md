@@ -161,6 +161,7 @@ using (var validatedGraphConfig = new ValidatedGraphConfig())
   //       To parse it, we need to initialize an `ExtensionRegistry`.
   var extensionRegistry = new ExtensionRegistry() { TensorsToDetectionsCalculatorOptions.Extensions.Ext };
   var canonicalizedConfig = validatedGraphConfig.Config(extensionRegistry);
+
   var tensorsToDetectionsCalculators = cannonicalizedConfig.Node.Where((node) => node.Calculator == "TensorsToDetectionsCalculator");
 
   foreach (var calculator in tensorsToDetectionsCalculators)
