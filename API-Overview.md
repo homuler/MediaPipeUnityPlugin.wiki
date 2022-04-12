@@ -474,7 +474,7 @@ private static void OnRelease(uint textureName, IntPtr syncTokenPtr)
 
 ## Logging
 ### Glog
-MediaPipe uses [Google Logging Library](https://github.com/google/glog) internally and this plugin ports APIs to configure it.
+MediaPipe uses [Google Logging Library](https://github.com/google/glog) internally and this plugin ports APIs to configure it.\
 See also [glog#setting-flags](https://github.com/google/glog#setting-flags).
 
 ```cs
