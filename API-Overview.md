@@ -104,6 +104,70 @@ calculatorGraph.Dispose();
 ```
 
 ## CalculatorGraphConfig
+> [mediapipe/framework/calculator.proto](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/calculator.proto)
+> ```proto
+> // Describes the topology and function of a MediaPipe Graph.  The graph of
+> // Nodes must be a Directed Acyclic Graph (DAG) except as annotated by
+> // "back_edge" in InputStreamInfo.  Use a mediapipe::CalculatorGraph object to
+> // run the graph.
+> ```
+
+This class represents the configuration of a `CalculatorGraph` and can be used to initialize the graph, but it is not necessary since `CalculatorGraph` can be also initialized with an equivalent string.
+
+However, `CalculatorGraphConfig` has 2 advantages over the string representations.
+
+1. By converting the string to `CalculatorGraphConfig`, the configuration can be validated before running the `CalculatorGraph`, which makes debugging easier.
+1. You can modify the config easily at runtime (cf. [MediaPipeVideoGraph.cs](https://github.com/homuler/MediaPipeUnityPlugin/blob/5222faa9a21e1c523614f8c082b92ec521c2005b/Assets/Mediapipe/Samples/Scenes/MediaPipe%20Video/MediaPipeVideoGraph.cs#L83-L86)).
+
+### Initialization
+```cs
+var configTxt = "your favorite config"; // this must not be null
+var config = CalculatorGraphConfig.ParseFromTextFormat(configTxt); // throws if the format is invalid
+```
+
+### ValidatedGraphConfig
+`CalculatorGraphConfig.ParseFromTextFormat` can be used to validate the format, but it doesn't validate the config itself (e.g. it can parse the config if some calculators don't exist).\
+To validate the config, you can use the `ValidatedGraphConfig` API.
+
+```cs
+var config = CalculatorGraphConfig.ParseFromTextFormat("your favorite config");
+
+using (var validatedGraphConfig = new ValidatedGraphConfig())
+{
+  var status = validatedGraphConfig.Initialize(config);
+
+  status.AssertOk(); // throws if the config is not valid
+}
+```
+
+The beauty of `ValidatedGraphConfig` is that it canonicalizes the `CalculatorGraphConfig`, expanding all the subgraphs.\
+That is, it enables us to access all the nodes of the graph at runtime.
+
+The following code shows how to modify `CalculatorOptions` of `TensorsToDetectionsCalculator` (cf. [FaceDetectionGraph.cs](https://github.com/homuler/MediaPipeUnityPlugin/blob/5222faa9a21e1c523614f8c082b92ec521c2005b/Assets/Mediapipe/Samples/Scenes/Face%20Detection/FaceDetectionGraph.cs#L94-L106)).
+
+```cs
+using System.Linq;
+using Google.Protobuf;
+
+var config = CalculatorGraphConfig.ParseFromTextFormat("your favorite config");
+
+using (var validatedGraphConfig = new ValidatedGraphConfig())
+{
+  validatedGraphConfig.Initialize(config).AssertOk();
+
+  // NOTE: Calculator#Options is an [Extension](https://developers.google.com/protocol-buffers/docs/proto#extensions)
+  //       To parse it, we need to initialize an `ExtensionRegistry`.
+  var extensionRegistry = new ExtensionRegistry() { TensorsToDetectionsCalculatorOptions.Extensions.Ext };
+  var canonicalizedConfig = validatedGraphConfig.Config(extensionRegistry);
+  var tensorsToDetectionsCalculators = cannonicalizedConfig.Node.Where((node) => node.Calculator == "TensorsToDetectionsCalculator");
+
+  foreach (var calculator in tensorsToDetectionsCalculators)
+  {
+    var options = calculator.Options.GetExtension(TensorsToDetectionsCalculatorOptions.Extensions.Ext);
+    options.MinScoreThresh = 0.1; // modify `MinScoreThresh` at runtime
+  }
+}
+```
 
 ## ImageFrame
 
@@ -404,3 +468,5 @@ private static void OnRelease(uint textureName, IntPtr syncTokenPtr)
   }
 }
 ```
+
+## Logging
