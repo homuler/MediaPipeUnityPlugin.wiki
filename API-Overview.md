@@ -35,6 +35,8 @@ var calculatorGraph = new CalculatorGraph(config);
 
 > :bulb: With the latter method, you can manipulate `CalculatorGraphConfig` freely, so you can modify the config dynamically.
 
+See [CalculatorGraphConfig](#calculatorgraphconfig) for more details.
+
 #### Enable GPU Compute 
 When your target platform supports GPU compute, you can make use of it.
 See [GPU Compute](#gpu-compute) for more details.
