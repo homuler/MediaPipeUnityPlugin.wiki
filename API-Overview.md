@@ -62,7 +62,7 @@ if (statusOrPoller.Ok())
 ```
 
 `OutputStreamPoller` won't return values by default if there's no output (e.g. faces are not detected in the input image).\
-Because `OutputStreamPoller#Next` will block the thread until it gets a new value, this behavior can cause the entire application to hang.\
+Because `OutputStreamPoller#Next` will block the thread until it gets a new value, this behavior can cause the entire application to hang.
 
 To get an empty packet when there's no output, set `observeTimestampBounds` (the 2nd argument) to `true`.
 
