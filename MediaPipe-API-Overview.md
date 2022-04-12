@@ -2,11 +2,9 @@
 
 It is assumed that you have read the [Framework Concepts](https://google.github.io/mediapipe/framework_concepts/framework_concepts.html) article, so if you haven't read it yet, I recommend you do.
 
-# MediaPipe API
-
 > :warning: MediaPipe does not publish API documentation (AFAIK), so it is possible that the usage described in this wiki is incorrect.
 
-## CalculatorGraph
+# CalculatorGraph
 > [mediapipe/framework/calculator_graph.h](https://github.com/google/mediapipe/blob/cf101e62a9d49a51be76836b2b8e5ba5c06b5da0/mediapipe/framework/calculator_graph.h)
 > ```cpp
 > // The class representing a DAG of calculator nodes.
@@ -17,7 +15,7 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
 > // the graph runs).
 > ```
 
-### Initialization
+## Initialization
 The simplest way is to initialize an instance with a text representing `CalculatorGraphConfig`.
 ```cs
 var configText = "your favorite config";
@@ -37,7 +35,7 @@ var calculatorGraph = new CalculatorGraph(config);
 
 See [CalculatorGraphConfig](#calculatorgraphconfig) for more details.
 
-#### Enable GPU Compute 
+### Enable GPU Compute 
 When your target platform supports GPU compute, you can make use of it.
 See [GPU Compute](#gpu-compute) for more details.
 
@@ -46,10 +44,10 @@ var gpuResources = GpuResources.Create().Value();
 calculatorGraph.SetGpuResources(gpuResources);
 ```
 
-### Before Running
+## Before Running
 You need to do some work before running the `CalculatorGraph` to receive outputs from it.
 
-#### Initialize OutputStreamPoller
+### Initialize OutputStreamPoller
 `OutputStreamPoller` provides a synchronous, polling API for accessing a stream's output.
 
 ```cs
@@ -71,7 +69,7 @@ To get an empty packet when there's no output, set `observeTimestampBounds` (the
 var statusOrPoller = calculatorGraph.AddOutputStreamPoller("out", true);
 ```
 
-#### Register NativePacketCallback
+### Register NativePacketCallback
 You can also add listeners, which will be invoked on every packet emitted by the output stream.\
 Note that those listeners will be called from a thread other than the main thread, so you cannot call most of the Unity APIs in them.
 
@@ -99,7 +97,7 @@ As with `CalculatorGraph#AddOutputStreamPoller`, to emit an empty packet when th
 calculatorGraph.ObserveOutputStream("out", Foo.Callback, true).AssertOk();
 ```
 
-### Start Running
+## Start Running
 ```cs
 calculatorGraph.StartRun().AssertOk();
 ```
@@ -115,8 +113,8 @@ sidePacket.Emplace("with_attention", new BoolPacket(true));
 calculatorGraph.StartRun(sidePacket).AssertOk();
 ```
 
-### During Running
-#### Send input packets
+## During Running
+### Send input packets
 ```cs
 var timestamp = new Timestamp(0);
 
@@ -126,7 +124,7 @@ calculatorGraph.AddPacketToInputStream("in", new StringPacket("Hello World!", ti
 
 See [Timestamp](#timestamp) to know how to set up `Timestamp`.
 
-#### Fetch Output Packets
+### Fetch Output Packets
 To get output packets from `OutputStreamPoller`, you need to call `OutputStreamPoller#Next` explicitly.
 
 ```cs
@@ -143,7 +141,7 @@ if (poller.Next(packet)) // `OutputStreamPoller#Next` will block the thread
 }
 ```
 
-### After Running
+## After Running
 If your work is done, dispose of `CalculatorGraph` to free up resources.
 
 First, close the input source.
@@ -166,7 +164,7 @@ calculatorGraph.WaitUntilDone().AssertOk();
 calculatorGraph.Dispose();
 ```
 
-## CalculatorGraphConfig
+# CalculatorGraphConfig
 > [mediapipe/framework/calculator.proto](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/calculator.proto)
 > ```proto
 > // Describes the topology and function of a MediaPipe Graph.  The graph of
@@ -182,13 +180,13 @@ However, `CalculatorGraphConfig` has 2 advantages over the string representation
 1. By converting the string to `CalculatorGraphConfig`, the configuration can be validated before running the `CalculatorGraph`, which makes debugging easier (cf. [Logging](#logging)).
 1. You can modify the config easily at runtime (cf. [MediaPipeVideoGraph.cs](https://github.com/homuler/MediaPipeUnityPlugin/blob/5222faa9a21e1c523614f8c082b92ec521c2005b/Assets/Mediapipe/Samples/Scenes/MediaPipe%20Video/MediaPipeVideoGraph.cs#L83-L86)).
 
-### Initialization
+## Initialization
 ```cs
 var configTxt = "your favorite config"; // this must not be null
 var config = CalculatorGraphConfig.ParseFromTextFormat(configTxt); // throws if the format is invalid
 ```
 
-### ValidatedGraphConfig
+## ValidatedGraphConfig
 `CalculatorGraphConfig.ParseFromTextFormat` can be used to validate the format, but it doesn't validate the config itself (e.g. it can parse the config if some calculators don't exist).\
 To validate the config, you can use the `ValidatedGraphConfig` API.
 
@@ -233,9 +231,9 @@ using (var validatedGraphConfig = new ValidatedGraphConfig())
 }
 ```
 
-## ImageFrame
+# ImageFrame
 
-## Status
+# Status
 Many APIs return `Status`, which is a wrapper of `absl::Status`.
 
 > [absl/status/status.h](https://github.com/abseil/abseil-cpp/blob/e854df09dfcb35056c1d42420028648ee0ebebaf/absl/status/status.h)
@@ -250,7 +248,7 @@ Many APIs return `Status`, which is a wrapper of `absl::Status`.
 > // either an object of type `T` or an error).
 > ```
 
-### Initialization
+## Initialization
 ```cs
 // When it's successful
 var okStatus = Status.Ok();
@@ -259,7 +257,7 @@ var okStatus = Status.Ok();
 var errorStatus = Status.FailedPrecondition("the reason here");
 ```
 
-### Validation
+## Validation
 ```cs
 status.AssertOk(); // throws if it's not OK
 
@@ -273,7 +271,7 @@ else
 }
 ```
 
-## StatusOr<T>
+# StatusOr<T>
 `StatusOr<T>` is similar to `Status`.
 
 > [absl/status/statusor.h](https://github.com/abseil/abseil-cpp/blob/e854df09dfcb35056c1d42420028648ee0ebebaf/absl/status/statusor.h)
@@ -287,10 +285,10 @@ else
 > // value of a function which may fail.
 > ```
 
-### Initialization
+## Initialization
 There is no case where you need to initialize `StatusOr<T>` instances directly.
 
-### Validation
+## Validation
 ```cs
 // Some APIs return a `StatusOr<T>` instance.
 // NOTE: `StatusOrGpuResources` is `StatusOr<GpuResources>`
@@ -307,9 +305,9 @@ if (statusOrGpuResources.Ok())
 }
 ```
 
-## Packet<T>
+# Packet<T>
 
-## Timestamp
+# Timestamp
 Each `Packet` has its `Timestamp`.\
 When sending input packets to MediaPipe, the correct timestamp must be set for each packet.
 
@@ -320,7 +318,7 @@ When sending input packets to MediaPipe, the correct timestamp must be set for e
 > // static functions provided in this class.
 > ```
 
-### Initialization
+## Initialization
 There are 2 things that must be observed
 
 1. The underlying value is in microseconds.
@@ -336,18 +334,18 @@ var currentTimestampMicrosec = stopwatch.ElapsedTicks / (TimeSpan.TicksPerMillis
 var timestamp = new Timestamp(currentTimestampMicrosec);
 ```
 
-### Get its value
+## Get its value
 When working with output packets, you may want to know their timestamps.
 
 ```cs
 var microsec = timestamp.Microseconds(); // Get the value in microseconds.
 ```
 
-## ResourceManager
+# ResourceManager
 
-## Protocol Buffers
+# Protocol Buffers
 
-## GPU compute
+# GPU compute
 If GPU compute is supported on your target platform, you can enable it.
 To make use of GPU, you need to initialize `GpuResources` and set it to your `CalculatorGraph`.
 
@@ -359,7 +357,7 @@ calculatorGraph.SetGpuResources(gpuResources);
 calculatorGraph.StartRun();
 ```
 
-### GpuResources
+## GpuResources
 You can initialize `GpuResources` using `GpuResources.Create`.\
 See also [mediapipe/gpu/gpu_shared_data_internal.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gpu_shared_data_internal.h).
 
@@ -409,7 +407,7 @@ class GpuInitializer
 }
 ```
 
-### GlCalculatorHelper
+## GlCalculatorHelper
 > [mediapipe/gpu/gl_calculator_helper.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gl_calculator_helper.h)
 > ```cpp
 > // Helper class that manages OpenGL contexts and operations.
@@ -422,14 +420,14 @@ class GpuInitializer
 
 This class is useful when you'd like to manipulate a `GpuBuffer` instance.
 
-#### Initialization
+### Initialization
 ```cs
 var gpuResources = GpuResources.Create().Value();
 var glCalculatorHelper = new GlCalculatorHelper();
 glCalculatorHelper.InitializeForTest(gpuResources);
 ```
 
-#### Examples
+### Examples
 1. Convert `ImageFrame` to `GpuBuffer` and send it to your `CalculatorGraph`[^1].
 
    cf. [mediapipe/examples/desktop/demo_run_graph_main_gpu.cc](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/examples/desktop/demo_run_graph_main_gpu.cc#L124-L137).
@@ -453,7 +451,7 @@ glCalculatorHelper.InitializeForTest(gpuResources);
 
 [^1]: You should usually use the `ImageFrameToGpuBufferCaclulator` to do this.
 
-### GpuBuffer
+## GpuBuffer
 > [mediapipe/gpu/gpu_buffer.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gpu_buffer.h)
 > ```cpp
 > // This class wraps a platform-specific buffer of GPU data.
@@ -491,7 +489,7 @@ class Foo
 }
 ```
 
-### GlSyncPoint
+## GlSyncPoint
 > [mediapipe/gpu/gl_context.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gl_context.h)
 > ```cpp
 > // Generic interface for synchronizing access to a shared resource from a
@@ -533,8 +531,8 @@ private static void OnRelease(uint textureName, IntPtr syncTokenPtr)
 }
 ```
 
-## Logging
-### Glog
+# Logging
+## Glog
 MediaPipe uses [Google Logging Library](https://github.com/google/glog) internally and this plugin ports APIs to configure it.\
 See also [glog#setting-flags](https://github.com/google/glog#setting-flags).
 
@@ -546,7 +544,7 @@ Glog.V = 0; // default = 0
 Glog.Initialize("MediaPipeUnityPlugin"); // call `Initialize` after setting flags
 ```
 
-### Protobuf
+## Protobuf
 Protobuf will log messages to stdout or stderr by default.\
 You can overwrite the `google::protobuf::LogHandler` so that the output appears in the Console Window.
 
