@@ -53,7 +53,8 @@ You need to do some work before running the `CalculatorGraph` to receive outputs
 `OutputStreamPoller` provides a synchronous, polling API for accessing a stream's output.
 
 ```cs
-var statusOrPoller = calculatorGraph.AddOutputStreamPoller("out");
+// Suppose the name of the output stream is `out` and the output type is `string`.
+var statusOrPoller = calculatorGraph.AddOutputStreamPoller<string>("out");
 
 if (statusOrPoller.Ok())
 {
@@ -75,6 +76,7 @@ You can also add listeners, which will be invoked on every packet emitted by the
 Note that those listeners will be called from a thread other than the main thread, so you cannot call most of the Unity APIs in them.
 
 ```cs
+// Suppose the name of the output stream is `out` and the output type is `string`.
 calculatorGraph.ObserveOutputStream("out", Foo.Callback).AssertOk();
 
 class Foo
