@@ -366,10 +366,10 @@ glCalculatorHelper.InitializeForTest(gpuResources);
 ### GlSyncPoint
 > [mediapipe/gpu/gl_context.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gl_context.h)
 > ```cpp
-// Generic interface for synchronizing access to a shared resource from a
-// different context. This is an abstract class to keep users from
-// depending on its contents. The implementation may differ depending on
-// the capabilities of the GL context.
+> // Generic interface for synchronizing access to a shared resource from a
+> // different context. This is an abstract class to keep users from
+> // depending on its contents. The implementation may differ depending on
+> // the capabilities of the GL context.
 > ```
 
 This class is rarely used, but if you'd like to initialize a `GpuBuffer` instance, you need to know it because `GlSyncPoint` is passed to the `GlTextureBuffer.DeletionCallback` as the 2nd argument (`IntPtr`).\
