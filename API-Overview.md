@@ -364,3 +364,43 @@ glCalculatorHelper.InitializeForTest(gpuResources);
 [^1]: You should usually use the `ImageFrameToGpuBufferCaclulator` to do this.
 
 ### GlSyncPoint
+> [mediapipe/gpu/gl_context.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gl_context.h)
+> ```cpp
+// Generic interface for synchronizing access to a shared resource from a
+// different context. This is an abstract class to keep users from
+// depending on its contents. The implementation may differ depending on
+// the capabilities of the GL context.
+> ```
+
+This class is rarely used, but if you'd like to initialize a `GpuBuffer` instance, you need to know it because `GlSyncPoint` is passed to the `GlTextureBuffer.DeletionCallback` as the 2nd argument (`IntPtr`).\
+See also [GpuBuffer](#gpubuffer).
+
+```cs
+// NOTE: To support IL2CPP, DeletionCallback must be static.
+[AOT.MonoPInvokeCallback(typeof(GlTextureBuffer.DeletionCallback))]
+private static void OnRelease(uint textureName, IntPtr syncTokenPtr)
+{
+  if (syncTokenPtr == IntPtr.Zero)
+  {
+    return;
+  }
+  using (var glSyncToken = new GlSyncToken(syncTokenPtr))
+  {
+    // Waits until the GPU has executed all commands up to the sync point.
+    // This blocks the CPU, and ensures the commands are complete from the
+    // point of view of all threads and contexts.
+    glSyncToken.Wait();
+
+    // Ensures that the following commands on the current OpenGL context will
+    // not be executed until the sync point has been reached.
+    // This does not block the CPU, and only affects the current OpenGL context.
+    glSyncToken.WaitOnGpu();
+
+    // Returns whether the sync point has been reached. Does not block.
+    if (glSyncToken.isReady())
+    {
+      // ...
+    }
+  }
+}
+```
