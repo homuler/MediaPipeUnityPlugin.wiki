@@ -142,7 +142,7 @@ using (var validatedGraphConfig = new ValidatedGraphConfig())
 }
 ```
 
-The beauty of `ValidatedGraphConfig` is that it canonicalizes the `CalculatorGraphConfig`, expanding all the subgraphs.\
+The beauty of `ValidatedGraphConfig` is that it canonicalizes the `CalculatorGraphConfig`, expanding all the [subgraphs](https://google.github.io/mediapipe/framework_concepts/graphs.html#subgraph).\
 That is, it enables us to access all the nodes of the graph at runtime.
 
 The following code shows how to modify `CalculatorOptions` of `TensorsToDetectionsCalculator` (cf. [FaceDetectionGraph.cs](https://github.com/homuler/MediaPipeUnityPlugin/blob/5222faa9a21e1c523614f8c082b92ec521c2005b/Assets/Mediapipe/Samples/Scenes/Face%20Detection/FaceDetectionGraph.cs#L94-L106)).
