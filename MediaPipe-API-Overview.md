@@ -271,7 +271,7 @@ else
 }
 ```
 
-# StatusOr<T>
+# StatusOr\<T\>
 `StatusOr<T>` is similar to `Status`.
 
 > [absl/status/statusor.h](https://github.com/abseil/abseil-cpp/blob/e854df09dfcb35056c1d42420028648ee0ebebaf/absl/status/statusor.h)
@@ -305,7 +305,7 @@ if (statusOrGpuResources.Ok())
 }
 ```
 
-# Packet<T>
+# Packet\<T\>
 
 # Timestamp
 Each `Packet` has its `Timestamp`.\
