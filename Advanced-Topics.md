@@ -36,7 +36,7 @@ You need to initialize `OutputStreamPoller` before running the graph.
 var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller<NormalizedLandmarkList>("pose_landmarks").Value();
 
 // You can poll multiple streams at the same time.
-// NOTE: `POSE_ROI` type if `NormalizedRect`;
+// NOTE: `POSE_ROI` type is `NormalizedRect`;
 var poseRoiStreamPoller = calculatorGraph.AddOutputStreamPoller<NormalizedRect>("pose_roi").Value();
 ```
 
