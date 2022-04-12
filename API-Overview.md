@@ -473,3 +473,26 @@ private static void OnRelease(uint textureName, IntPtr syncTokenPtr)
 ```
 
 ## Logging
+### Glog
+MediaPipe uses [Google Logging Library](https://github.com/google/glog) internally and this plugin ports APIs to configure it.
+See also [glog#setting-flags](https://github.com/google/glog#setting-flags).
+
+```cs
+Glog.Logtostderr = true; // Log messages to stderr (i.e. Editor.log, Player.log) instead of log files.
+Glog.MinLogLevel = 0; // default = 0
+Glog.V = 0; // default = 0
+
+Glog.Initialize("MediaPipeUnityPlugin"); // call `Initialize` after setting flags
+```
+
+### Protobuf
+Protobuf will log messages to stdout or stderr by default.\
+You can overwrite the `google::protobuf::LogHandler` so that the output appears in the Console Window.
+
+```cs
+Protobuf.SetLogHandler(Protobuf.DefaultLogHandler);
+
+// Restore the default LogHandler before the program exits.
+// Otherwise, the protobuf will retain the stale pointer, which may eventually cause SIGSEGV.
+Protobuf.ResetLogHandler();
+```
