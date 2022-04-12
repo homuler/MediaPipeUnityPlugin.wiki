@@ -118,7 +118,7 @@ This class represents the configuration of a `CalculatorGraph` and can be used t
 
 However, `CalculatorGraphConfig` has 2 advantages over the string representations.
 
-1. By converting the string to `CalculatorGraphConfig`, the configuration can be validated before running the `CalculatorGraph`, which makes debugging easier.
+1. By converting the string to `CalculatorGraphConfig`, the configuration can be validated before running the `CalculatorGraph`, which makes debugging easier (cf. [Logging](#logging)).
 1. You can modify the config easily at runtime (cf. [MediaPipeVideoGraph.cs](https://github.com/homuler/MediaPipeUnityPlugin/blob/5222faa9a21e1c523614f8c082b92ec521c2005b/Assets/Mediapipe/Samples/Scenes/MediaPipe%20Video/MediaPipeVideoGraph.cs#L83-L86)).
 
 ### Initialization
