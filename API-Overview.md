@@ -49,9 +49,53 @@ calculatorGraph.SetGpuResources(gpuResources);
 ### Before Running
 You need to do some work before running the `CalculatorGraph` to receive outputs from it.
 
-#### Initialize `OutputStreamPoller`
+#### Initialize OutputStreamPoller
+`OutputStreamPoller` provides a synchronous, polling API for accessing a stream's output.
 
-#### Register `NativePacketCallback`
+```cs
+var statusOrPoller = calculatorGraph.AddOutputStreamPoller("out");
+
+if (statusOrPoller.Ok())
+{
+  var poller = statusOrPoller.Value();
+}
+```
+
+`OutputStreamPoller` won't return values by default if there's no output (e.g. faces are not detected in the input image).\
+Because `OutputStreamPoller#Next` will block the thread until it gets a new value, this behavior can cause the entire application to hang.\
+
+To get an empty packet when there's no output, set `observeTimestampBounds` (the 2nd argument) to `true`.
+
+```cs
+var statusOrPoller = calculatorGraph.AddOutputStreamPoller("out", true);
+```
+
+#### Register NativePacketCallback
+You can also add listeners, which will be invoked on every packet emitted by the output stream.\
+Note that those listeners will be called from a thread other than the main thread, so you cannot call most of the Unity APIs in them.
+
+```cs
+calculatorGraph.ObserveOutputStream("out", Foo.Callback).AssertOk();
+
+class Foo
+{
+  // NOTE: To support IL2CPP, NativePacketCallback must be static.
+  [AOT.MonoPInvokeCallback(typeof(CalculatorGraph.NativePacketCallback))]
+  private static IntPtr Callback(IntPtr graphPtr, int streamId, IntPtr packetPtr)
+  {
+    using (var packet = new StringPacket(packetPtr, false)) // `packetPtr` is a reference to the output packet
+    {
+      // ...
+    }    
+  }
+}
+```
+
+As with `CalculatorGraph#AddOutputStreamPoller`, to emit an empty packet when there's no output, set `observeTimestampBounds` to `true`.
+
+```cs
+calculatorGraph.ObserveOutputStream("out", Foo.Callback, true).AssertOk();
+```
 
 ### Start Running
 ```cs
@@ -81,6 +125,21 @@ calculatorGraph.AddPacketToInputStream("in", new StringPacket("Hello World!", ti
 See [Timestamp](#timestamp) to know how to set up `Timestamp`.
 
 #### Fetch Output Packets
+To get output packets from `OutputStreamPoller`, you need to call `OutputStreamPoller#Next` explicitly.
+
+```cs
+// NOTE: this packet can be reused in a loop
+var packet = new StringPacket();
+
+if (poller.Next(packet)) // `OutputStreamPoller#Next` will block the thread
+{
+  if (!packet.IsEmpty()) // if `observeTimestampBounds` is set to `true`, output packets can be empty
+  {
+    var value = packet.Get();
+    // ...
+  }
+}
+```
 
 ### After Running
 If your work is done, dispose of `CalculatorGraph` to free up resources.
