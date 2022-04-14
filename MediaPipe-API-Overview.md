@@ -409,6 +409,7 @@ var pixelData = texture2d.GetRawTextureData<byte>();
 // Instead, you need to keep `texture2d` during the corresponding `ImageFrame` is alive.
 var imageFrame = new ImageFrame(format, width, height, 4 * width, pixelData); // NOTE: widthStep = channel * width (if there's no padding)
 
+
 // From NativeArray<byte>
 class Foo
 {
@@ -426,6 +427,8 @@ imageFrame = new ImageFrame(format, width, height, 4 * width, Foo.pixelData, Foo
 
 
 // From NativeArray<byte>: XRCpuImage
+using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
 
 // ARCameraManager arCameraManager
 pixelData = new NativeArray<byte>(width * height * 4, Allocator.Persistent, NativeArrayOptions.UninitializedMemoery);
