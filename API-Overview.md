@@ -316,8 +316,10 @@ stringPacket = stringPacket.At(new Timestamp(0));
 There is one exceptional case where you need to initialize a packet using `IntPtr` (see [#Register NativePacketCallback](#register-nativepacketcallback)).
 
 ```cs
-// ATTENTION!: the 2nd argument (`isOwner`) must be `false`, since `NativePacketCallback` only receives the reference to the packet.
-//             That is, the packet is managed by MediaPipe (unmanaged code).
+// ATTENTION!:
+//   The 2nd argument (`isOwner`) must be `false`, since `NativePacketCallback` only receives
+//   the reference to the packet.
+//   That is, the packet is managed by MediaPipe (unmanaged code).
 var stringPacket = new StringPacket(packetPtr, false);
 ```
 
