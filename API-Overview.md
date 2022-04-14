@@ -9,7 +9,7 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
   - [Timestamp](#timestamp)
   - [ImageFrame](#imageframe)
   - [Status](#status)
-  - [StatusOr\<T\>](#statusor)
+  - [StatusOr\<T\>](#statusort)
   - [ResourceManager](#resourcemanager)
   - [Protocol Buffers](#protocol-buffers)
   - [Gpu Compute](#gpu-compute)
