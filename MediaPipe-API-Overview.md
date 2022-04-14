@@ -129,7 +129,7 @@ To get output packets from `OutputStreamPoller`, you need to call `OutputStreamP
 
 ```cs
 // NOTE: this packet can be reused in a loop
-var packet = new StringPacket();
+var packet = new StringPacket(); // initialize an empty packet
 
 if (poller.Next(packet)) // `OutputStreamPoller#Next` will block the thread
 {
@@ -233,6 +233,145 @@ using (var validatedGraphConfig = new ValidatedGraphConfig())
 
 # ImageFrame
 
+
+# Packet\<T\>
+> [mediapipe/framework/packet.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/packet.h)
+> ```cpp
+> // A generic container class which can hold data of any type.  The type of
+> // the data is specified when accessing the data (using Packet::Get<T>()).
+> //
+> // The Packet is implemented as a reference-counted pointer.  This means
+> // that copying Packets creates a fast, shallow copy.  Packets are
+> // copyable, movable, and assignable.  Packets can be stored in STL
+> // containers.  A Packet may optionally contain a timestamp.
+> ```
+
+> ```cpp
+> // This class is thread compatible.
+> ```
+
+`Packet<T>` is used to communicate data with MediaPipe (cf. https://google.github.io/mediapipe/framework_concepts/framework_concepts.html#packet).
+
+For example, if the input type is `string`, you cannot send a `string` directly to the `CalculatorGraph`, but need to initialize `StringPacket` which contains the data.\
+The same is true when receiving the output, which is not the data itself, but a `Packet<T>` that contains it.
+
+For those familiar with the C++ API, the major difference in the C# API is that the type of the data must be specified at initialization time, not when accessing to it.
+
+## Initialization
+`Packet<T>` is an abstract class, so to initialize it, you need to initialize a concrete class that inherits it.\
+Usually _TypeName_Packet inherits `Packet<_Type_Name>`.
+
+To initialize an empty packet, call the default constructor.
+```cs
+// the data type is string
+var stringPacket = new StringPacket();
+
+// the data type is int
+var intPacket = new IntPacket();
+```
+
+It is also possible to initialize a packet with the data, although not all classes support this.
+
+```cs
+var stringPacket = new StringPacket("data");
+var intPacket = new IntPacket(0);
+```
+
+You can also set the timestamp at the initialization time.
+
+> :bell: You need to set a `Timestamp` to the input packet before sending it to MediaPipe (cf. https://google.github.io/mediapipe/framework_concepts/packets.html).
+
+```cs
+var stringPacket = new StringPacket("data", new Timestamp(0));
+var intPacket = new IntPacket(0, new Timestamp(1));
+```
+
+If it's impossible to set the timestamp at the initialization time, you can set it after (not recommended).
+
+```cs
+var stringPacket = new StringPacket("data");
+
+stringPacket = stringPacket.At(new Timestamp(0));
+```
+
+There is one exceptional case where you need to initialize a packet using `IntPtr` (see [#Register NativePacketCallback](#register-nativepacketcallback)).
+
+```cs
+// ATTENTION!: the 2nd argument (`isOwner`) must be `false`, since `NativePacketCallback` only receives the reference to the packet.
+//             That is, the packet is managed by MediaPipe (unmanaged code).
+var stringPacket = new StringPacket(packetPtr, false);
+```
+
+## Get the value
+You can use `Get` or `Consume` to read the value.\
+`Get` copies the value, while `Consume` moves the value and empties the packet.
+
+> :warning: `Consume` is not supported by all classes.
+
+Unless the data is large, it is better to use `Get`.
+
+```cs
+var stringPacket = new StringPacket("data");
+var str = stringPacket.Get(); // "data"
+
+// `Packet<T>#Consume` returns `StatusOr<T>`.
+var imageFramePacket = new ImageFramePacket(imageFrame);
+var imageFrame = imageFramePacket.Consume().Value();
+
+// In a `NativePacketCallback`.
+var handLandmarksPacket = new NormalizedLandmarkListVectorPacket(packetPtr, false);
+
+// If the packet can be empty, you need to check if it's empty before calling `Get`.
+if (!handLandmarksPacket().IsEmpty())
+{
+  var handLandmarks = handLandmarksPacket.Get();
+}
+```
+
+> :warning: When reading the output packet, it's possible that the packet is still referenced by native code. In that case, you cannot use `Consume`.
+
+## Get the timestamp
+```cs
+var stringPacket = new StringPacket("data", new Timestamp(10));
+var timestamp = stringPacket.Timestamp();
+
+Debug.Log(timestamp.Microseconds()); // 10
+```
+
+# Timestamp
+Each `Packet` can have its `Timestamp`.\
+When sending input packets to MediaPipe, the correct timestamp must be set for each packet.
+
+> [mediapipe/framework/timestamp.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/timestamp.h)
+> ```cpp
+> // A class which represents a timestamp in the calculator framework.
+> // There are several special values which can only be created with the
+> // static functions provided in this class.
+> ```
+
+## Initialization
+There are 2 things that must be observed
+
+1. The underlying value is in microseconds.
+1. The timestamp value of the new packet must be greater than the previous packets.
+
+It is usually a good idea to use elapsed microseconds since the start as the timestamp value.
+
+```cs
+var stopwatch = new System.Diagnostics.Stopwatch();
+stopwatch.Start();
+
+var currentTimestampMicrosec = stopwatch.ElapsedTicks / (TimeSpan.TicksPerMillisecond / 1000);
+var timestamp = new Timestamp(currentTimestampMicrosec);
+```
+
+## Get its value
+When working with output packets, you may want to know their timestamps.
+
+```cs
+var microsec = timestamp.Microseconds(); // Get the value in microseconds.
+```
+
 # Status
 Many APIs return `Status`, which is a wrapper of `absl::Status`.
 
@@ -303,42 +442,6 @@ if (statusOrGpuResources.Ok())
   // `StatusOr<T>#Value` returns the internal value if it's OK.
   var value = statusOrGpuResources.Value();
 }
-```
-
-# Packet\<T\>
-
-# Timestamp
-Each `Packet` has its `Timestamp`.\
-When sending input packets to MediaPipe, the correct timestamp must be set for each packet.
-
-> [mediapipe/framework/timestamp.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/timestamp.h)
-> ```cpp
-> // A class which represents a timestamp in the calculator framework.
-> // There are several special values which can only be created with the
-> // static functions provided in this class.
-> ```
-
-## Initialization
-There are 2 things that must be observed
-
-1. The underlying value is in microseconds.
-1. The timestamp value of the new packet must be greater than the previous packets.
-
-It is usually a good idea to use elapsed microseconds since the start as the timestamp value.
-
-```cs
-var stopwatch = new System.Diagnostics.Stopwatch();
-stopwatch.Start();
-
-var currentTimestampMicrosec = stopwatch.ElapsedTicks / (TimeSpan.TicksPerMillisecond / 1000);
-var timestamp = new Timestamp(currentTimestampMicrosec);
-```
-
-## Get its value
-When working with output packets, you may want to know their timestamps.
-
-```cs
-var microsec = timestamp.Microseconds(); // Get the value in microseconds.
 ```
 
 # ResourceManager
