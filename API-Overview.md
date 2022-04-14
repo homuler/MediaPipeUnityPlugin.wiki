@@ -10,7 +10,6 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
   - [ImageFrame](#imageframe)
   - [Status](#status)
   - [StatusOr\<T\>](#statusort)
-  - [ResourceManager](#resourcemanager)
   - [Protocol Buffers](#protocol-buffers)
   - [Gpu Compute](#gpu-compute)
     - [GpuResources](#gpuresources)
@@ -18,6 +17,11 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
     - [GpuBuffer](#gpubuffer)
     - [GlSyncPoint](#glsyncpoint)
   - [Logging](#logging)
+- [Mediapipe.Unity API](#mediapipeunity-api)
+  - [ResourceManager](#resourcemanager)
+  - [OutputStream](#outputstream)
+  - [CoordinateSystem](#coordinatesystem)
+  - [Annotation](#annotation)
 
 # MediaPipe API
 
@@ -549,8 +553,6 @@ if (statusOrGpuResources.Ok())
 }
 ```
 
-## ResourceManager
-
 ## Protocol Buffers
 Many classes provided by this plugin are Protocol Buffer classes.
 
@@ -773,3 +775,12 @@ Protobuf.SetLogHandler(Protobuf.DefaultLogHandler);
 // Otherwise, the protobuf will retain the stale pointer, which may eventually cause SIGSEGV.
 Protobuf.ResetLogHandler();
 ```
+
+# Mediapipe.Unity API
+## ResourceManager
+
+## OutputStream
+
+## CoordinateSystem
+
+## Annotation
