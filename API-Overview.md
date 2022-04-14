@@ -776,7 +776,7 @@ Protobuf.SetLogHandler(Protobuf.DefaultLogHandler);
 Protobuf.ResetLogHandler();
 ```
 
-# Mediapipe.Unity API
+# MediaPipe Unity API
 ## ResourceManager
 
 ## OutputStream
