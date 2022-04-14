@@ -425,7 +425,8 @@ class Foo
   }
 }
 
-Foo.pixelData = new NativeArray<byte>(width * height * 4, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
+Foo.pixelData = new NativeArray<byte>(width * height * 4, Allocator.Persistent,
+                                      NativeArrayOptions.UninitializedMemory);
 imageFrame = new ImageFrame(format, width, height, 4 * width, Foo.pixelData, Foo.Release);
 
 
@@ -434,7 +435,8 @@ using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
 // ARCameraManager arCameraManager
-pixelData = new NativeArray<byte>(width * height * 4, Allocator.Persistent, NativeArrayOptions.UninitializedMemoery);
+pixelData = new NativeArray<byte>(width * height * 4, Allocator.Persistent,
+                                  NativeArrayOptions.UninitializedMemoery);
 
 if (arCameraManager.TryAcquireLatestCpuImage(out var image))
 {
@@ -443,8 +445,10 @@ if (arCameraManager.TryAcquireLatestCpuImage(out var image))
   image.Convert(conversionParams, ptr, pixelData.Length);
   image.Dispose();
 
-  // NOTE: As long as you can guarantee that `pixelData` won't be overwritten while being referenced, you can reuse it.
-  //       In that case, you don't need to implement `Deleter`.
+  // NOTE:
+  //   As long as you can guarantee that `pixelData` won't be overwritten while being referenced,
+  //   you can reuse it.
+  //   In that case, you don't need to implement `Deleter`.
   imageFrame = new ImageFrame(format, width, height, 4 * width, pixelData);
 }
 ```
