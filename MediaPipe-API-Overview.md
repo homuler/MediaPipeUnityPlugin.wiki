@@ -231,9 +231,6 @@ using (var validatedGraphConfig = new ValidatedGraphConfig())
 }
 ```
 
-# ImageFrame
-
-
 # Packet\<T\>
 > [mediapipe/framework/packet.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/packet.h)
 > ```cpp
@@ -370,6 +367,80 @@ When working with output packets, you may want to know their timestamps.
 
 ```cs
 var microsec = timestamp.Microseconds(); // Get the value in microseconds.
+```
+
+# ImageFrame
+> [mediapipe/framework/formats/image_frame.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/formats/image_frame.h)
+> ```cpp
+> // A container for storing an image or a video frame, in one of several
+> // formats.  Pixels are encoded row-major in an interleaved fashion.
+> //
+> // Formats supported by ImageFrame are listed in the ImageFormat proto.
+> // It is the intention of ImageFormat to specify both the data format
+> // and the colorspace used.  For example GRAY8 and GRAY16 both use the
+> // same colorspace but have different formats.  Although it would be
+> // possible to keep HSV, linearRGB, or BGR values inside an ImageFrame
+> // (with format SRGB) this is an abuse of the class.  If you need a new
+> // format, please add one to ImageFormat::Format.
+> //
+> // Do not assume that the pixel data is stored contiguously.  It may be
+> // stored with row padding for alignment purposes.
+> ```
+
+This class is probably the most important API for using this plugin as you wish since if an image is used as input, which should be the case in most cases, it must always be converted to an `ImageFrame`.
+
+## Initialization
+To initialize an `ImageFrame` with pixel data, you need a pointer to the pixel data or a `NativeArray<byte>` that stores the pixel data.
+
+```cs
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
+using UnityEngine;
+
+var width = 640;
+var height = 480;
+var format = ImageFormat.Types.Format.Srgba;
+
+// From Texture2D
+var texture2d = new Texture2D(width, height, TextureFormat.RGBA32, false);
+var pixelData = texture2d.GetRawTextureData<byte>();
+
+// `Deleter` is not required because you don't need to manage `pixelData` (cf. https://docs.unity3d.com/ScriptReference/Texture2D.GetRawTextureData.html).
+// Instead, you need to keep `texture2d` during the corresponding `ImageFrame` is alive.
+var imageFrame = new ImageFrame(format, width, height, 4 * width, pixelData); // NOTE: widthStep = channel * width (if there's no padding)
+
+// From NativeArray<byte>
+class Foo
+{
+  public static pixelData;
+
+  // NOTE: To support IL2CPP, ImageFrame.Deleter must be static.
+  [AOT.MonoPInvokeCallback(typeof(ImageFrame.Deleter))]
+  public static void Release(IntPtr _ptr) {
+    pixelData.Dispose();
+  }
+}
+
+Foo.pixelData = new NativeArray<byte>(width * height * 4, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
+imageFrame = new ImageFrame(format, width, height, 4 * width, Foo.pixelData, Foo.Release);
+
+
+// From NativeArray<byte>: XRCpuImage
+
+// ARCameraManager arCameraManager
+pixelData = new NativeArray<byte>(width * height * 4, Allocator.Persistent, NativeArrayOptions.UninitializedMemoery);
+
+if (arCameraManager.TryAcquireLatestCpuImage(out var image))
+{
+  var conversionParams = new XRCpuImage.ConversionParams(image, TextureFormat.RGBA32);
+  var ptr = (IntPtr)NativeArrayUnsafeUtility.GetUnsafePtr(pixelData);
+  image.Convert(conversionParams, ptr, pixelData.Length);
+  image.Dispose();
+
+  // NOTE: As long as you can guarantee that `pixelData` won't be overwritten while being referenced, you can reuse it.
+  //       In that case, you don't need to implement `Deleter`.
+  imageFrame = new ImageFrame(format, width, height, 4 * width, pixelData);
+}
 ```
 
 # Status
