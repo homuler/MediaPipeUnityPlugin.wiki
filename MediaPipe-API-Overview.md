@@ -405,9 +405,12 @@ var format = ImageFormat.Types.Format.Srgba;
 var texture2d = new Texture2D(width, height, TextureFormat.RGBA32, false);
 var pixelData = texture2d.GetRawTextureData<byte>();
 
-// `Deleter` is not required because you don't need to manage `pixelData` (cf. https://docs.unity3d.com/ScriptReference/Texture2D.GetRawTextureData.html).
+// `Deleter` is not required because you don't need to manage `pixelData`
+// (cf. https://docs.unity3d.com/ScriptReference/Texture2D.GetRawTextureData.html).
 // Instead, you need to keep `texture2d` during the corresponding `ImageFrame` is alive.
-var imageFrame = new ImageFrame(format, width, height, 4 * width, pixelData); // NOTE: widthStep = channel * width (if there's no padding)
+
+// NOTE: widthStep = channel * width (if there's no padding)
+var imageFrame = new ImageFrame(format, width, height, 4 * width, pixelData);
 
 
 // From NativeArray<byte>
