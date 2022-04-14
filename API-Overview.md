@@ -18,8 +18,6 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
     - [GpuBuffer](#gpubuffer)
     - [GlSyncPoint](#glsyncpoint)
   - [Logging](#logging)
-    - [Glog](#glog)
-    - [Protobuf](#protobuf)
 
 # MediaPipe API
 
