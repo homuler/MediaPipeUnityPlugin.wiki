@@ -1,7 +1,5 @@
 :construction:
 
-# Build ImagePacket/GpuBufferPacket
-
 # Getting output from stream
 To receive output from a running graph, you need to setup `OutputStreamPoller` or `NativePacketCallback` before calling `CalculatorGraph#StartRun`.\
 There are two main ways to do this.
