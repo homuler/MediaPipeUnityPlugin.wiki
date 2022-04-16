@@ -40,7 +40,7 @@ Choose your favorite method from the following options.
    ```
 1. [Install the package from the tarball file](https://docs.unity3d.com/Manual/upm-ui-tarball.html)
 
-### Git submodule
+### Install from a submodule
 > :warning: Development with Git submodules tends to be a bit more complicated.
 
 1. Add a submodule
