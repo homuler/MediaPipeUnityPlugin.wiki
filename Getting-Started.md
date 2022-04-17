@@ -64,7 +64,7 @@ Let's write our first program!
 
 > :bell: The following code is based on [mediapipe/examples/desktop/examples/hello_world/hello_world.cc](https://github.com/google/mediapipe/blob/cf101e62a9d49a51be76836b2b8e5ba5c06b5da0/mediapipe/examples/desktop/hello_world/hello_world.cc).
 
-### Send input packets
+### Send input
 To run the Calculators provided by MediaPipe, we usually need to initialize a `CalculatorGraph`, so let's do that first!
 
 > :bell: Each `CalculatorGraph` has its own config ([`CalculatorGraphConfig`](https://google.github.io/mediapipe/framework_concepts/graphs.html#graphconfig)).
@@ -104,7 +104,7 @@ Let's say we want to give a sequence of 10 strings ("Hello World!") as input.
 ```cs
 for (var i = 0; i < 10; i++)
 {
-    // Send input to running graph
+  // Send input to running graph
 }
 ```
 
@@ -117,13 +117,13 @@ var input = new StringPacket("Hello World!");
 To pass an input `Packet` to the `CalculatorGraph`, we can use `CalculatorGraph#AddPacketToInputStream`.\
 Note that the only input stream name of _this `CalculatorGraph`_ is `in`.
 
-> :bell: it depends on the `CalculatorGraphConfig`. `CalculatorGraph` can multiple input streams
+> :bell: It depends on the `CalculatorGraphConfig`. `CalculatorGraph` can multiple input streams
 
 ```cs
 for (var i = 0; i < 10; i++)
 {
-    var input = new StringPacket("Hello World!");
-    graph.AddPacketToInputStream("in", input).AssertOk();
+  var input = new StringPacket("Hello World!");
+  graph.AddPacketToInputStream("in", input).AssertOk();
 }
 ```
 
@@ -213,7 +213,105 @@ var input = new StringPacket("Hello World!", new Timestamp(i));
 This time it seems to work.\
 But wait, we are not receiving the `CalculatorGraph` output!
 
-### Get output packets
+### Get output
+To get output, we need to do more work before running the `CalculatorGraph`.\
+Note that the only output stream name of _this `CalculatorGraph`_ is `out`.
+
+> :bell: It depends on the `CalculatorGraphConfig`. `CalculatorGraph` can multiple output streams.
+
+```cs
+var graph = new CalculatorGraph(configText);
+
+// Initialize an `OutputStreamPoller`.
+// NOTE: The type parameter is `string` since the output type is `string`.
+var poller = graph.AddOutputStreamPoller<string>("out").Value();
+
+graph.StartRun().AssertOk();
+```
+
+`CalculatorGraph#AddOutputStreamPoller<T>` returns a `StatusOr<T>` object.\
+`StatusOr<T>` is similar to `Status`, but it can contain a value if the `Status` is OK.
+
+> :bell: In production, you should check if it's OK before calling `StatusOr<V>#Value`.
+> ```cs
+> var statusOrPoller = graph.AddOutputStreamPoller<string>("out");
+> if (statusOrPoller.Ok())
+> {
+>   var poller = statusOrPoller.Value();
+> }  
+> ```
+
+Then, we can get output using the `OutputStreamPoller<string>#Next`.\
+Like inputs, outputs must be received through packets.
+
+```cs
+graph.CloseInputStream("in").AssertOk();
+
+// Initialize an empty packet
+var output = new StringPacket();
+
+while (poller.Next(output))
+{
+  Debug.Log(output.Get());
+}
+
+graph.WaitUntilDone().AssertOk();
+```
+
+Now, our code would look like this.
+
+```cs
+using UnityEngine;
+
+namespace Mediapipe.Unity.Tutorial
+{
+  public class HelloWorld : MonoBehaviour
+  {
+    private void Start()
+    {
+      var configText = @"
+input_stream: ""in""
+output_stream: ""out""
+node {
+  calculator: ""PassThroughCalculator""
+  input_stream: ""in""
+  output_stream: ""out1""
+}
+node {
+  calculator: ""PassThroughCalculator""
+  input_stream: ""out1""
+  output_stream: ""out""
+}
+";
+      var graph = new CalculatorGraph(configText);
+      var poller = graph.AddOutputStreamPoller<string>("out").Value();
+      graph.StartRun().AssertOk();
+
+      for (var i = 0; i < 10; i++)
+      {
+        var input = new StringPacket("Hello World!", new Timestamp(i));
+        graph.AddPacketToInputStream("in", input).AssertOk();
+      }
+
+      graph.CloseInputStream("in").AssertOk();
+
+      var output = new StringPacket();
+      while (poller.Next(output))
+      {
+        Debug.Log(output.Get());
+      }
+
+      graph.WaitUntilDone().AssertOk();
+      graph.Dispose();
+
+      Debug.Log("Done");
+    }
+  }
+}
+```
+
+![hello-world-output](https://user-images.githubusercontent.com/4690128/163706442-79942043-374e-4b68-96ff-afd79a75932f.png)
+
 
 # Loading dependent assets
 
