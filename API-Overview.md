@@ -205,19 +205,16 @@ However, `CalculatorGraphConfig` has 2 advantages over the string representation
 
 ### Initialization
 ```cs
-// NOTE: `ParseFromTextFormat` is an extension method.
-using Mediapipe.Unity;
-
 var configTxt = "your favorite config"; // this must not be null
-var config = CalculatorGraphConfig.ParseFromTextFormat(configTxt); // throws if the format is invalid
+var config = CalculatorGraphConfig.Parser.ParseFromTextFormat(configTxt); // throws if the format is invalid
 ```
 
 ### ValidatedGraphConfig
-`CalculatorGraphConfig.ParseFromTextFormat` can be used to validate the format, but it doesn't validate the config itself (e.g. it can parse the config if some calculators don't exist).\
+`CalculatorGraphConfig.Parser.ParseFromTextFormat` can be used to validate the format, but it doesn't validate the config itself (e.g. it can parse the config if some calculators don't exist).\
 To validate the config, you can use the `ValidatedGraphConfig` API.
 
 ```cs
-var config = CalculatorGraphConfig.ParseFromTextFormat("your favorite config");
+var config = CalculatorGraphConfig.Parser.ParseFromTextFormat("your favorite config");
 
 using (var validatedGraphConfig = new ValidatedGraphConfig())
 {
@@ -236,7 +233,7 @@ The following code shows how to modify `CalculatorOptions` of `TensorsToDetectio
 using System.Linq;
 using Google.Protobuf;
 
-var config = CalculatorGraphConfig.ParseFromTextFormat("your favorite config");
+var config = CalculatorGraphConfig.Parser.ParseFromTextFormat("your favorite config");
 
 using (var validatedGraphConfig = new ValidatedGraphConfig())
 {
