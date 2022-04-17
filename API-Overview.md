@@ -45,8 +45,7 @@ var configText = "your favorite config";
 var calculatorGraph = new CalculatorGraph(configText);
 ```
 
-The problem with this method is that it does not raise an error if the config format is invalid.\
-To validate the format, initialize `CalculatorGraphConfig` first and then initialize `CalculatorGraph` with it.
+You can also initialize `CalculatorGraph` using `CalculatorGraphConfig`.
 
 ```cs
 var configText = "your favorite config";
@@ -198,10 +197,7 @@ calculatorGraph.Dispose();
 
 This class represents the configuration of a `CalculatorGraph` and can be used to initialize the graph, but it is not necessary since `CalculatorGraph` can be also initialized with an equivalent string.
 
-However, `CalculatorGraphConfig` has 2 advantages over the string representations.
-
-1. By converting the string to `CalculatorGraphConfig`, the configuration can be validated before running the `CalculatorGraph`, which makes debugging easier (cf. [Logging](#logging)).
-1. You can modify the config easily at runtime (cf. [MediaPipeVideoGraph.cs](https://github.com/homuler/MediaPipeUnityPlugin/blob/5222faa9a21e1c523614f8c082b92ec521c2005b/Assets/Mediapipe/Samples/Scenes/MediaPipe%20Video/MediaPipeVideoGraph.cs#L83-L86)).
+However, using `CalculatorGraphConfig`, you can modify the config easily at runtime (cf. [MediaPipeVideoGraph.cs](https://github.com/homuler/MediaPipeUnityPlugin/blob/5222faa9a21e1c523614f8c082b92ec521c2005b/Assets/Mediapipe/Samples/Scenes/MediaPipe%20Video/MediaPipeVideoGraph.cs#L83-L86)).
 
 ### Initialization
 ```cs
