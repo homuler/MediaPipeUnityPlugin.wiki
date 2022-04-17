@@ -341,7 +341,7 @@ Protobuf.SetLogHandler(Protobuf.DefaultLogHandler);
 var graph = new CalculatorGraph("invalid format");
 ```
 
-![hello-world-protobuf-logger](https://user-images.githubusercontent.com/4690128/163708345-341ffb81-5fd5-4d49-bfd9-554d1b250679.png)
+![hello-world-protobuf-logger](https://user-images.githubusercontent.com/4690128/163708754-5566ccd7-9dce-49c9-a2ce-dd67f9c7267e.png)
 
 Great!\
 But there's a minor but serious bug that can cause SIGSEGV.\
