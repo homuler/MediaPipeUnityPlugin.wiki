@@ -211,7 +211,7 @@ var input = new StringPacket("Hello World!", new Timestamp(i));
 ![hello-world-no-output](https://user-images.githubusercontent.com/4690128/163697591-1128ebbb-192b-40b8-92d4-8b01b6eca55a.png)
 
 This time it seems to work.\
-But wait, We are not receiving the `CalculatorGraph` output!
+But wait, we are not receiving the `CalculatorGraph` output!
 
 ### Get output packets
 
