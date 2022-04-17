@@ -115,7 +115,7 @@ var input = new StringPacket("Hello World!");
 ```
 
 To pass an input `Packet` to the `CalculatorGraph`, we can use `CalculatorGraph#AddPacketToInputStream`.\
-Note that the only input stream name of this `CalculatorGraph` is `in`.
+Note that the only input stream name of _this `CalculatorGraph`_ is `in` (it depends on the `CalculatorGraphConfig`. `CalculatorGraph` can multiple input streams).
 
 ```cs
 for (var i = 0; i < 10; i++)
