@@ -9,6 +9,7 @@
     - [Send input](#send-input)
     - [Get output](#get-output)
     - [More Tips](#more-tips)
+  - Official Solution
 
 # Preparation
 ## Build / Installation
@@ -363,6 +364,8 @@ void OnApplicationQuit()
   Protobuf.ResetLogHandler();
 }
 ```
+
+## Official Solution
 
 # Loading dependent assets
 
