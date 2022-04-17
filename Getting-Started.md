@@ -1,5 +1,15 @@
 :construction:
 
+- [Preparation](#preparation)
+  - [Build / Installation](#build--installation)
+  - [Test](#test)
+  - [Import into your project](#import-into-your-project)
+- [Tutorial](#tutorial)
+  - [Hello World!](#hell-world)
+    - [Send input](#send-input)
+    - [Get output](#get-output)
+    - [More Tips](#more-tips)
+
 # Preparation
 ## Build / Installation
 This plugin requires native libraries (e.g. `libmediapipe_c.so`, `mediapipe_c.dll`, `mediapipe_android.aar`, etc...) to work, but they are not included in the repository.\
@@ -15,8 +25,8 @@ And play the scene.\
 If you've built the plugin successfully, the Face Detection sample will start after a while.
 ![test-start-scene-2](https://user-images.githubusercontent.com/4690128/163668702-26357605-c1f2-4678-8fce-3adc258a9aa1.png)
 
-## Import the plugin to your project
-Once you've built the plugin, you can import it to your project.
+## Import into your project
+Once you've built the plugin, you can import it into your project.
 Choose your favorite method from the following options.
 
 ### Build and import a unity package
