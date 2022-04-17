@@ -1,5 +1,5 @@
 - [Installation Guide](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Installation-Guide)
-- Getting Started
+- [Getting Started](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Getting-Started)
 - [API Overview](https://github.com/homuler/MediaPipeUnityPlugin/wiki/API-Overview)
 - Advanced Topic
 - [FAQ](https://github.com/homuler/MediaPipeUnityPlugin/wiki/FAQ)
