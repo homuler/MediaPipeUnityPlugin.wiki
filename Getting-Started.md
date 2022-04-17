@@ -5,7 +5,7 @@
   - [Test](#test)
   - [Import into your project](#import-into-your-project)
 - [Tutorial](#tutorial)
-  - [Hello World!](#hell-world)
+  - [Hello World!](#hello-world)
     - [Send input](#send-input)
     - [Get output](#get-output)
     - [More Tips](#more-tips)
