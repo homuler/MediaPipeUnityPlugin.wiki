@@ -312,6 +312,47 @@ node {
 
 ![hello-world-output](https://user-images.githubusercontent.com/4690128/163706442-79942043-374e-4b68-96ff-afd79a75932f.png)
 
+### More Tips
+#### Validate the config format
+What happens if the config format is invalid?
+
+```cs
+var graph = new CalculatorGraph("invalid format");
+```
+
+![hello-world-invalid-config](https://user-images.githubusercontent.com/4690128/163708332-6a1e46bb-ac30-4dd5-bf94-25441a645910.png)
+
+Hmm, the constructor fails, which is probably the behavior it should be.\
+Let's check `Editor.log`.
+
+```txt
+[libprotobuf ERROR external/com_google_protobuf/src/google/protobuf/text_format.cc:335] Error parsing text-format mediapipe.CalculatorGraphConfig: 1:9: Message type "mediapipe.CalculatorGraphConfig" has no field named "invalid".
+MediaPipeException: Failed to parse config text. See error logs for more details
+  at Mediapipe.CalculatorGraphConfigExtension.ParseFromTextFormat (Google.Protobuf.MessageParser`1[T] _, System.String configText) [0x0001e] in /home/homuler/Development/unity/MediaPipeUnityPlugin/Packages/com.github.homuler.mediapipe/Runtime/Scripts/Framework/CalculatorGraphConfigExtension.cs:21 
+  at Mediapipe.CalculatorGraph..ctor (System.String textFormatConfig) [0x00000] in /home/homuler/Development/unity/MediaPipeUnityPlugin/Packages/com.github.homuler.mediapipe/Runtime/Scripts/Framework/CalculatorGraph.cs:33 
+  at Mediapipe.Unity.Tutorial.HelloWorld.Start () [0x00000] in /home/homuler/Development/unity/MediaPipeUnityPlugin/Assets/MediaPipeUnity/Tutorial/Hello World/HelloWorld.cs:31 
+```
+
+Not too bad, but it's inconvenient to check `Editor.log` every time.\
+Let's fix it so that the logs are visible in the Console Window.
+
+```cs
+Protobuf.SetLogHandler(Protobuf.DefaultLogHandler);
+var graph = new CalculatorGraph("invalid format");
+```
+
+![hello-world-protobuf-logger](https://user-images.githubusercontent.com/4690128/163708345-341ffb81-5fd5-4d49-bfd9-554d1b250679.png)
+
+Great!\
+But there's a minor but serious bug that can cause SIGSEGV.\
+Don't forget to restore the default `LogHandler` when the application exits.
+
+```cs
+void OnApplicationQuit()
+{
+  Protobuf.ResetLogHandler();
+}
+```
 
 # Loading dependent assets
 
