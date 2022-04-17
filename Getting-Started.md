@@ -57,6 +57,160 @@ Choose your favorite method from the following options.
 1. [Install the package from `Submodules/MediaPipeUnityPlugin/Packages/com.github.homuler.mediapipe`](https://docs.unity3d.com/Manual/upm-ui-local.html) 
 
 # Tutorial
+> :warning: If you are not familiar with MediaPipe, you may want to read the [Framework Concepts](https://google.github.io/mediapipe/framework_concepts/framework_concepts.html) article first.
+
+## Hello World!
+Let's write our first program!
+
+> :bell: The following code is based on [mediapipe/examples/desktop/examples/hello_world/hello_world.cc](https://github.com/google/mediapipe/blob/cf101e62a9d49a51be76836b2b8e5ba5c06b5da0/mediapipe/examples/desktop/hello_world/hello_world.cc).
+
+### Send input packets
+To run the Calculators provided by MediaPipe, we usually need to initialize a `CalculatorGraph`, so let's do that first!
+
+> :bell: Each `CalculatorGraph` has its own config ([`CalculatorGraphConfig`](https://google.github.io/mediapipe/framework_concepts/graphs.html#graphconfig)).
+
+```cs
+var configText = @"
+input_stream: ""in""
+output_stream: ""out""
+node {
+  calculator: ""PassThroughCalculator""
+  input_stream: ""in""
+  output_stream: ""out1""
+}
+node {
+  calculator: ""PassThroughCalculator""
+  input_stream: ""out1""
+  output_stream: ""out""
+}
+";
+
+var graph = new CalculatorGraph(configText);
+```
+
+To run a `CalculatorGraph`, call the `StartRun` method.
+
+```cs
+graph.StartRun().AssertOk();
+```
+
+Note that the `StartRun` method returns a `Status` object, which represents the result.\
+`Status#AssertOk` throws iff the result is not OK.
+
+After starting, of course we want to give inputs to the `CalculatorGraph`, right?
+
+Let's say we want to give a sequence of 10 strings ("Hello World!") as input.
+
+```cs
+for (var i = 0; i < 10; i++)
+{
+    // Send input to running graph
+}
+```
+
+In MediaPipe, input is passed through a class called [`Packet`](https://google.github.io/mediapipe/framework_concepts/framework_concepts.html#packet).
+
+```cs
+var input = new StringPacket("Hello World!");
+```
+
+To pass an input `Packet` to the `CalculatorGraph`, we can use `CalculatorGraph#AddPacketToInputStream`.\
+Note that the only input stream name of this `CalculatorGraph` is `in`.
+
+```cs
+for (var i = 0; i < 10; i++)
+{
+    var input = new StringPacket("Hello World!");
+    graph.AddPacketToInputStream("in", input).AssertOk();
+}
+```
+
+`CalculatorGraph#AddPacketToInputStream` also returns a `Status` object, so let's call `AssertOk` here as well.
+
+After everything is done, we should
+
+1. close input streams
+1. dispose of the `CalculatorGraph`
+
+so let's do that.
+
+```cs
+graph.CloseInputStream("in").AssertOk();
+graph.WaitUntilDone().AssertOk();
+graph.Dispose();
+```
+
+For now, let's just run the code we've written so far.
+
+Save the following code as `HelloWorld.cs`, attach it to an empty `GameObject` and play the scene.
+
+```cs
+using UnityEngine;
+
+namespace Mediapipe.Unity.Tutorial
+{
+  public class HelloWorld : MonoBehaviour
+  {
+    private void Start()
+    {
+      var configText = @"
+input_stream: ""in""
+output_stream: ""out""
+node {
+  calculator: ""PassThroughCalculator""
+  input_stream: ""in""
+  output_stream: ""out1""
+}
+node {
+  calculator: ""PassThroughCalculator""
+  input_stream: ""out1""
+  output_stream: ""out""
+}
+";
+      var graph = new CalculatorGraph(configText);
+      graph.StartRun().AssertOk();
+
+      for (var i = 0; i < 10; i++)
+      {
+        var input = new StringPacket("Hello World!");
+        graph.AddPacketToInputStream("in", input).AssertOk();
+      }
+
+      graph.CloseInputStream("in").AssertOk();
+      graph.WaitUntilDone().AssertOk();
+      graph.Dispose();
+
+      Debug.Log("Done");
+    }
+  }
+}
+```
+
+![hello-world-timestamp-error](https://user-images.githubusercontent.com/4690128/163697398-49ede362-6665-4660-8bbe-e087c5743442.png)
+
+Oops, I see an error.
+
+```txt
+MediaPipeException: INVALID_ARGUMENT: Graph has errors: 
+; In stream "in", timestamp not specified or set to illegal value: Timestamp::Unset()
+  at Mediapipe.Status.AssertOk () [0x00014] in /home/homuler/Development/unity/MediaPipeUnityPlugin/Packages/com.github.homuler.mediapipe/Runtime/Scripts/Framework/Port/Status.cs:50 
+  at Mediapipe.Unity.Tutorial.HelloWorld.Start () [0x00025] in /home/homuler/Development/unity/MediaPipeUnityPlugin/Assets/MediaPipeUnity/Tutorial/Hello World/HelloWorld.cs:35 
+```
+
+Each input packet [should have a timestamp](https://google.github.io/mediapipe/framework_concepts/packets.html), but it does not appear to be set.\
+Let's fix the code that initializes a `Packet` as follows.
+
+```cs
+// var input = new StringPacket("Hello World!");
+var input = new StringPacket("Hello World!", new Timestamp(i));
+```
+
+![hello-world-no-output](https://user-images.githubusercontent.com/4690128/163697591-1128ebbb-192b-40b8-92d4-8b01b6eca55a.png)
+
+This time it seems to work.\
+But wait, We are not receiving the `CalculatorGraph` output!
+
+### Get output packets
 
 # Loading dependent assets
 
