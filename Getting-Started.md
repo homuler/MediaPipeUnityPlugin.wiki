@@ -134,7 +134,8 @@ After everything is done, we should
 1. close input streams
 1. dispose of the `CalculatorGraph`
 
-so let's do that.
+so let's do that.\
+Again, note that each method returns a `Status` object.
 
 ```cs
 graph.CloseInputStream("in").AssertOk();
