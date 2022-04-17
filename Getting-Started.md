@@ -334,7 +334,7 @@ var graph = new CalculatorGraph("invalid format");
 ![hello-world-invalid-config](https://user-images.githubusercontent.com/4690128/163708332-6a1e46bb-ac30-4dd5-bf94-25441a645910.png)
 
 Hmm, the constructor fails, which is probably the behavior it should be.\
-Let's check `Editor.log`.
+Let's check [`Editor.log`](https://docs.unity3d.com/Manual/LogFiles.html).
 
 ```txt
 [libprotobuf ERROR external/com_google_protobuf/src/google/protobuf/text_format.cc:335] Error parsing text-format mediapipe.CalculatorGraphConfig: 1:9: Message type "mediapipe.CalculatorGraphConfig" has no field named "invalid".
