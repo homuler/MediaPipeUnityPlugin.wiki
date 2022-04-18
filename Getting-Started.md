@@ -369,7 +369,7 @@ void OnApplicationQuit()
 In this section, let's try running the Face Mesh Solution.
 
 ### Setup WebCamTexture
-First, let's display the WebCamera image on the screen.
+First, let's display the Web Camera image on the screen.
 
 ```cs
 using System.Collections;
@@ -425,7 +425,7 @@ If everything is fine, your screen will look like this.
 ![web-cam-setup](https://user-images.githubusercontent.com/4690128/163741680-8ce79e55-3011-4dc6-b306-c938f311a899.png)
 
 ### Send ImageFrame
-Now let's try [`face_mesh_desktop_live.pbtxt`](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/graphs/face_mesh/face_mesh_desktop_live.pbtxt) in the official repository!
+Now let's try [`face_mesh_desktop_live.pbtxt`](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/graphs/face_mesh/face_mesh_desktop_live.pbtxt), the official Face Mesh sample!
 
 > :warning: To run the graph, you must build native libraries with GPU _disabled_.
 
