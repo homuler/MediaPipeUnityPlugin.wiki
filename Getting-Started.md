@@ -582,7 +582,7 @@ Not only that, we even need to _save_ the file in a specific path because some c
 
 > :bulb: The path to save is not fixed since we can translate each model path into an arbitrary path.
 
-But don't worry. In most cases, all you need to do is initialize a `ResourceManager` class and call the `PrepareAssetAsync` method in advance.\
+But don't worry. In most cases, all you need to do is initialize a `ResourceManager` class and call the `PrepareAssetAsync` method in advance.
 
 > :bulb: `PrepareAssetAsync` method will save the specified file under `Application.persistentDataPath`.
 
