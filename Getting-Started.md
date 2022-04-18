@@ -577,7 +577,129 @@ In the next section, we will resolve this error.
 > ```
 
 ### Load model files
+To load model files on Unity, we need to resolve their paths because they are hardcoded.\
+Not only that, we even need to _save_ the file in a specific path because some calculators are written to read dependent resources from the file system.
 
+> :bulb: The path to save is not fixed since we can translate each model path into an arbitrary path.
+
+But don't worry. In most cases, all you need to do is initialize a `ResourceManager` class and call the `PrepareAssetAsync` method in advance.\
+
+> :bulb: `PrepareAssetAsync` method will save the specified file under `Application.persistentDataPath`.
+
+For testing purposes, the `LocalResourceManager` class is sufficient.
+```cs
+var resourceManager = new LocalResourceManager();
+yield return resourceManager.PrepareAssetAsync("dependent_asset_name");
+```
+
+In development / production, you can choose either `StreamingAssetResourceManager` or `AssetBundleResourceManager`.\
+For example, `StreamingAssetResourceManager` will load model files from [`Application.streamingAssetsPath`](https://docs.unity3d.com/Manual/StreamingAssets.html).
+
+```cs
+// NOTE: Dependent assets must be placed under `Assets/StreamingAssets`.
+var resourceManager = new StreamingAssetsResourceManager();
+yield return resourceManager.PrepareAssetAsync("dependent_asset_name");
+```
+
+> :warning: `ResourceManager` class can be initialized only once. In other words, you cannot use both `StreamingAssetResourceManager` and `AssetBundleResourceManager` in one application.
+
+Now, let's get back to the code.
+
+After trial and error, we find that we need to prepare files `face_detection_short_range.tflite` and `face_landmark_with_attention.tflite`.\
+Unity does not support [`.tflite` extension](https://docs.unity3d.com/Manual/class-TextAsset.html), so this plugin adopts the `.bytes` extension instead.
+
+Now the entire code will look like this.
+
+```cs
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Mediapipe.Unity.Tutorial
+{
+  public class FaceMesh : MonoBehaviour
+  {
+    [SerializeField] private TextAsset _configAsset;
+    [SerializeField] private RawImage _screen;
+    [SerializeField] private int _width;
+    [SerializeField] private int _height;
+    [SerializeField] private int _fps;
+
+    private CalculatorGraph _graph;
+    private ResourceManager _resourceManager;
+
+    private WebCamTexture _webCamTexture;
+    private Texture2D _inputTexture;
+    private Color32[] _pixelData;
+
+    private IEnumerator Start()
+    {
+      if (WebCamTexture.devices.Length == 0)
+      {
+        throw new System.Exception("Web Camera devices are not found");
+      }
+      var webCamDevice = WebCamTexture.devices[0];
+      _webCamTexture = new WebCamTexture(webCamDevice.name, _width, _height, _fps);
+      _webCamTexture.Play();
+
+      yield return new WaitUntil(() => _webCamTexture.width > 16);
+
+      _screen.rectTransform.sizeDelta = new Vector2(_width, _height);
+      _screen.texture = _webCamTexture;
+
+      _inputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+      _pixelData = new Color32[_width * _height];
+
+      _resourceManager = new LocalResourceManager();
+      yield return _resourceManager.PrepareAssetAsync("face_detection_short_range.bytes");
+      yield return _resourceManager.PrepareAssetAsync("face_landmark_with_attention.bytes");
+
+      _graph = new CalculatorGraph(_configAsset.text);
+      _graph.StartRun().AssertOk();
+
+      while (true)
+      {
+        _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_pixelData));
+        var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
+        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame)).AssertOk();
+
+        yield return new WaitForEndOfFrame();
+      }
+    }
+
+    private void OnDestroy()
+    {
+      if (_webCamTexture != null)
+      {
+        _webCamTexture.Stop();
+      }
+
+      if (_graph != null)
+      {
+        try
+        {
+          _graph.CloseInputStream("input_video").AssertOk();
+          _graph.WaitUntilDone().AssertOk();
+        }
+        finally
+        {
+
+          _graph.Dispose();
+        }
+      }
+    }
+  }
+}
+```
+
+What will be the result this time...?
+
+![face-mesh-resource-loaded](https://user-images.githubusercontent.com/4690128/163800451-32598fec-4eea-430f-9281-746e3146bce7.png)
+
+Oops, once again I forgot to set the timestamp.\
+But what value should I set for the timestamp this time?
+
+### Set the correct timestamp
 
 ### Get ImageFrame
 In the Hello World example, we initialized `OutputStreamPoller` using `CalculatorGraph#AddOutputStreamPoller`.\
@@ -587,8 +709,6 @@ In fact, this plugin provides an **OutputStream API** which makes it easier to h
 var graph = new CalculatorGraph(_configAsset.text);
 var outputVideoStream = new OutputStreasm<ImageFramePacket, ImageFrame>(graph, "output_video");
 ```
-
-# Loading dependent assets
 
 # Coordinate Transformation
 
