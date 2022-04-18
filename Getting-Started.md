@@ -518,6 +518,7 @@ namespace Mediapipe.Unity.Tutorial
       _pixelData = new Color32[_width * _height];
 
       _graph = new CalculatorGraph(_configAsset.text);
+      _graph.StartRun().AssertOk();
 
       while (true)
       {
@@ -538,9 +539,16 @@ namespace Mediapipe.Unity.Tutorial
 
       if (_graph != null)
       {
-        _graph.CloseInputStream("input_video").AssertOk();
-        _graph.WaitUntilDone().AssertOk();
-        _graph.Dispose();
+        try
+        {
+          _graph.CloseInputStream("input_video").AssertOk();
+          _graph.WaitUntilDone().AssertOk();
+        }
+        finally
+        {
+
+          _graph.Dispose();
+        }
       }
     }
   }
