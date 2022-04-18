@@ -368,6 +368,7 @@ void OnApplicationQuit()
 ## Official Solution
 In this section, let's try running the Face Mesh Solution.
 
+### Setup WebCamTexture
 First, let's display the WebCamera image on the screen.
 
 ```cs
@@ -375,40 +376,46 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class FaceMesh : MonoBehaviour
+namespace Mediapipe.Unity.Tutorial
 {
-  [SerializeField] private TextAsset _configAsset;
-  [SerializeField] private RawImage _screen;
-  [SerializeField] private int _width;
-  [SerializeField] private int _height;
-  [SerializeField] private int _fps;
-
-  private WebCamTexture _webCamTexture;
-
-  private IEnumerator Start()
+  public class FaceMesh : MonoBehaviour
   {
-    if (WebCamTexture.devices.Length == 0)
+    [SerializeField] private TextAsset _configAsset;
+    [SerializeField] private RawImage _screen;
+    [SerializeField] private int _width;
+    [SerializeField] private int _height;
+    [SerializeField] private int _fps;
+
+    private WebCamTexture _webCamTexture;
+
+    private IEnumerator Start()
     {
-      throw new System.Exception("Web Camera devices are not found");
+      if (WebCamTexture.devices.Length == 0)
+      {
+        throw new System.Exception("Web Camera devices are not found");
+      }
+      var webCamDevice = WebCamTexture.devices[0];
+      _webCamTexture = new WebCamTexture(webCamDevice.name, _width, _height, _fps);
+      _webCamTexture.Play();
+
+      yield return new WaitUntil(() => _webCamTexture.width > 16);
+
+      _screen.rectTransform.sizeDelta = new Vector2(_width, _height);
+      _screen.texture = _webCamTexture;
+
+      while (true)
+      {
+        yield return new WaitForEndOfFrame();
+      }
     }
-    var webCamDevice = WebCamTexture.devices[0];
-    _webCamTexture = new WebCamTexture(webCamDevice.name, _width, _height, _fps);
-    _webCamTexture.Play();
 
-    yield return new WaitUntil(() => _webCamTexture.width > 16);
-
-    _screen.rectTransform.sizeDelta = new Vector2(_width, _height);
-    _screen.texture = _webCamTexture;
-
-    while (true)
+    private void OnDestroy()
     {
-      yield return new WaitForEndOfFrame();
+      if (_webCamTexture != null)
+      {
+        _webCamTexture.Stop();
+      }
     }
-  }
-
-  private void OnDestroy()
-  {
-    _webCamTexture.Stop();
   }
 }
 ```
@@ -416,6 +423,162 @@ public class FaceMesh : MonoBehaviour
 If everything is fine, your screen will look like this.
 
 ![web-cam-setup](https://user-images.githubusercontent.com/4690128/163741680-8ce79e55-3011-4dc6-b306-c938f311a899.png)
+
+### Send ImageFrame
+Now let's try [`face_mesh_desktop_live.pbtxt`](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/graphs/face_mesh/face_mesh_desktop_live.pbtxt) in the official repository!
+
+> :warning: To run the graph, you must build native libraries with GPU _disabled_.
+
+First, initialize a `CalculatorGraph` as in the Hello World example.
+
+```cs
+var graph = new CalculatorGraph(_configAsset.text);
+graph.StartRun().AssertOk();
+```
+
+In MediaPipe, image data on the CPU is stored in a class called `ImageFrame`.\
+Let's initialize an `ImageFrame` instance from the `WebCamTexture` image.
+
+> :bulb: On the other hand, image data on the GPU is stored in a class called `GpuBuffer`.
+
+We can initialize an `ImageFrame` instance using `NativeArray<byte>`.\
+Here, although not the best from the perspective of the performance, we will copy the `WebCamTexture` data to `Texture2D` to obtain a `NativeArray<byte>`.
+
+```cs
+Texture2D inputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+Color32[] pixelData = new Color32[_width * _height];
+
+while (true)
+{
+  inputTexture.SetPixels32(_webCamTexture.GetPixels32(pixelData));
+
+  yield return new WaitForEndOfFrame();
+}
+```
+
+Now we can initialize an `ImageFrame` instance using `inputTexture`.
+
+> :warning: In theory, you can build `ImageFrame` instances using various formats, but not all `Calculator`s necessarily support all formats. As for official solutions, they often work only with RGBA32 format.
+
+```cs
+var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, inputTexture.GetRawTextureData<byte>());
+```
+
+The 4th argument, `widthStep`, may require some explanation.\
+It's the byte offset between a pixel value and the same pixel and channel in the next row.\
+In most cases, this is equal to the product of the width and the number of channels.
+
+As usual, initialize a `Packet` and send it to the `CalculatorGraph`.\
+Note that the input stream name is "input_video" and the input type is `ImageFrame` this time.
+
+```cs
+graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame)).AssertOk();
+```
+
+We should stop the `CalculatorGraph` on the `OnDestroy` event.\
+With a little refactoring, the code now looks like this.
+
+```cs
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Mediapipe.Unity.Tutorial
+{
+  public class FaceMesh : MonoBehaviour
+  {
+    [SerializeField] private TextAsset _configAsset;
+    [SerializeField] private RawImage _screen;
+    [SerializeField] private int _width;
+    [SerializeField] private int _height;
+    [SerializeField] private int _fps;
+
+    private CalculatorGraph _graph;
+
+    private WebCamTexture _webCamTexture;
+    private Texture2D _inputTexture;
+    private Color32[] _pixelData;
+
+    private IEnumerator Start()
+    {
+      if (WebCamTexture.devices.Length == 0)
+      {
+        throw new System.Exception("Web Camera devices are not found");
+      }
+      var webCamDevice = WebCamTexture.devices[0];
+      _webCamTexture = new WebCamTexture(webCamDevice.name, _width, _height, _fps);
+      _webCamTexture.Play();
+
+      yield return new WaitUntil(() => _webCamTexture.width > 16);
+
+      _screen.rectTransform.sizeDelta = new Vector2(_width, _height);
+      _screen.texture = _webCamTexture;
+
+      _inputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+      _pixelData = new Color32[_width * _height];
+
+      _graph = new CalculatorGraph(_configAsset.text);
+
+      while (true)
+      {
+        _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_pixelData));
+        var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
+        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame)).AssertOk();
+
+        yield return new WaitForEndOfFrame();
+      }
+    }
+
+    private void OnDestroy()
+    {
+      if (_webCamTexture != null)
+      {
+        _webCamTexture.Stop();
+      }
+
+      if (_graph != null)
+      {
+        _graph.CloseInputStream("input_video").AssertOk();
+        _graph.WaitUntilDone().AssertOk();
+        _graph.Dispose();
+      }
+    }
+  }
+}
+```
+
+Let's play the scene!
+
+![face-mesh-load-fail](https://user-images.githubusercontent.com/4690128/163748657-a7202100-d39d-43ed-b947-6db4cf88abdd.png)
+
+Well, it's not so easy, is it?
+
+> ```txt
+> MediaPipeException: INVALID_ARGUMENT: Graph has errors: 
+> Calculator::Open() for node "facelandmarkfrontcpu__facelandmarkcpu__facelandmarksmodelloader__LocalFileContentsCalculator" failed: ; Can't find file: mediapipe/modules/face_landmark/face_landmark_with_attention.tflite
+> ```
+
+It looks like `LocalFileContentsCalculator` failed to load `face_landmark_with_attention.tflite`.\
+In the next section, we will resolve this error.
+
+> :warning: If you get error messages like the following, go to [...].
+> ```txt
+> F20220418 11:58:05.626176 230087 calculator_graph.cc:126] Non-OK-status: Initialize(config) status: NOT_FOUND: ValidatedGraphConfig Initialization failed.
+> No registered object with name: FaceLandmarkFrontCpu; Unable to find Calculator "FaceLandmarkFrontCpu"
+> No registered object with name: FaceRendererCpu; Unable to find Calculator "FaceRendererCpu"
+> ```
+
+### Load model files
+
+
+### Get ImageFrame
+In the Hello World example, we initialized `OutputStreamPoller` using `CalculatorGraph#AddOutputStreamPoller`.\
+In fact, this plugin provides an **OutputStream API** which makes it easier to handle output, so let's try it this time.
+
+```cs
+var graph = new CalculatorGraph(_configAsset.text);
+var outputVideoStream = new OutputStreasm<ImageFramePacket, ImageFrame>(graph, "output_video");
+```
 
 # Loading dependent assets
 
