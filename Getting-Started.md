@@ -366,6 +366,57 @@ void OnApplicationQuit()
 ```
 
 ## Official Solution
+In this section, let's try running the Face Mesh Solution.
+
+First, let's display the WebCamera image on the screen.
+
+```cs
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class FaceMesh : MonoBehaviour
+{
+  [SerializeField] private TextAsset _configAsset;
+  [SerializeField] private RawImage _screen;
+  [SerializeField] private int _width;
+  [SerializeField] private int _height;
+  [SerializeField] private int _fps;
+
+  private WebCamTexture _webCamTexture;
+
+  private IEnumerator Start()
+  {
+    if (WebCamTexture.devices.Length == 0)
+    {
+      throw new System.Exception("Web Camera devices are not found");
+    }
+    var webCamDevice = WebCamTexture.devices[0];
+    _webCamTexture = new WebCamTexture(webCamDevice.name, _width, _height, _fps);
+    _webCamTexture.Play();
+
+    yield return new WaitUntil(() => _webCamTexture.width > 16);
+
+    _screen.rectTransform.sizeDelta = new Vector2(_width, _height);
+    _screen.texture = _webCamTexture;
+
+    while (true)
+    {
+      yield return new WaitForEndOfFrame();
+    }
+  }
+
+  private void OnDestroy()
+  {
+    _webCamTexture.Stop();
+  }
+}
+```
+
+If everything is fine, your screen will look like this.
+
+
+![web-cam-setup](https://user-images.githubusercontent.com/4690128/163741367-4ad10625-ecb1-4515-979f-5cd7b3c00745.png)
 
 # Loading dependent assets
 
