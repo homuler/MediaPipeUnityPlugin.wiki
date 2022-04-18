@@ -415,8 +415,7 @@ public class FaceMesh : MonoBehaviour
 
 If everything is fine, your screen will look like this.
 
-
-![web-cam-setup](https://user-images.githubusercontent.com/4690128/163741367-4ad10625-ecb1-4515-979f-5cd7b3c00745.png)
+![web-cam-setup](https://user-images.githubusercontent.com/4690128/163741680-8ce79e55-3011-4dc6-b306-c938f311a899.png)
 
 # Loading dependent assets
 
