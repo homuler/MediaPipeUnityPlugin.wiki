@@ -840,19 +840,24 @@ if (outputVideoStream.TryGetNext(out var outputVideo))
 }
 ```
 
-This time, let's display the output image directly on the screen.
+This time, let's display the output image directly on the screen.\
+We can read the pixel data using `ImageFrame#TryReadPixelData`.
 
 ```cs
 // NOTE: TryReadPixelData is implemented in `Mediapipe.Unity.ImageFrameExtension`.
 // using Mediapipe.Unity;
 
 var outputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+var outputPixelData = new Color32[_width * _height];
 _screen.texture = outputTexture;
 
 if (outputVideoStream.TryGetNext(out var outputVideo))
 {
-  outputTexture.LoadRawTextureData(outputVideo.MutablePixelData(), outputVideo.PixelDataSize());
-  outputTexture.Apply();
+  if (outputVideo.TryReadPixelData(outputPixelData))
+  {
+    outputTexture.SetPixels32(outputPixelData);
+    outputTexture.Apply();
+  }
 }
 ```
 
@@ -882,6 +887,7 @@ namespace Mediapipe.Unity.Tutorial
     private Texture2D _inputTexture;
     private Color32[] _inputPixelData;
     private Texture2D _outputTexture;
+    private Color32[] _outputPixelData;
 
     private IEnumerator Start()
     {
@@ -900,6 +906,7 @@ namespace Mediapipe.Unity.Tutorial
       _inputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
       _inputPixelData = new Color32[_width * _height];
       _outputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+      _outputPixelData = new Color32[_width * _height];
 
       _screen.texture = _outputTexture;
 
@@ -926,8 +933,11 @@ namespace Mediapipe.Unity.Tutorial
 
         if (outputVideoStream.TryGetNext(out var outputVideo))
         {
-          _outputTexture.LoadRawTextureData(outputVideo.MutablePixelData(), outputVideo.PixelDataSize());
-          _outputTexture.Apply();
+          if (outputVideo.TryReadPixelData(_outputPixelData))
+          {
+            _outputTexture.SetPixels32(_outputPixelData);
+            _outputTexture.Apply();
+          }
         }
       }
     }
@@ -959,12 +969,57 @@ namespace Mediapipe.Unity.Tutorial
 
 Let's try running!
 
-![face-mesh-flipped-vertically](https://user-images.githubusercontent.com/4690128/163907266-c9a1a58f-9de2-4de2-8b17-ba034a4f7110.png)
+![face-mesh-upside-down](https://user-images.githubusercontent.com/4690128/163911390-af91cea2-c020-4cb0-a8ae-9fdcfadfefb6.png)
 
 Hmm, it seems to be working, but the top and bottom appear to be reversed.
 
 ### Coordinate System
+In Unity, the pixel data is stored from bottom-left to top-right, whereas MediaPipe assumes the pixel data is stored from top-left to bottom-right.\
+Therefore, if you send the pixel data to MediaPipe as is, MediaPipe will receive an upside-down image.
 
+> :bell: `ImageFrame#TryReadPixelData` automatically reads pixels upside down, so the output image is received correctly.
+
+You can flip the input image vertically by yourself, but here we will use `ImageTransformationCalculator`.
+
+```txt
+node: {
+  calculator: "ImageTransformationCalculator"
+  input_stream: "IMAGE:throttled_input_video"
+  output_stream: "IMAGE:transformed_input_video"
+  node_options: {
+    [type.googleapis.com/mediapipe.ImageTransformationCalculatorOptions] {
+      flip_vertically: true
+    }
+  }
+}
+```
+
+Don't forget to replace `throttled_input_video` with `transformed_input_video`.
+
+```diff
+ # Subgraph that detects faces and corresponding landmarks.
+ node {
+   calculator: "FaceLandmarkFrontCpu"
+-  input_stream: "IMAGE:throttled_input_video"
++  input_stream: "IMAGE:transformed_input_video"
+   input_side_packet: "NUM_FACES:num_faces"
+   input_side_packet: "WITH_ATTENTION:with_attention"
+   output_stream: "LANDMARKS:multi_face_landmarks"
+```
+```diff
+ # Subgraph that renders face-landmark annotation onto the input image.
+ node {
+   calculator: "FaceRendererCpu"
+-  input_stream: "IMAGE:throttled_input_video"
++  input_stream: "IMAGE:transformed_input_video"
+   input_stream: "LANDMARKS:multi_face_landmarks"
+   input_stream: "NORM_RECTS:face_rects_from_landmarks"
+   input_stream: "DETECTIONS:face_detections"
+```
+
+This time it should work correctly.
+
+![face-mesh-official](https://user-images.githubusercontent.com/4690128/163912868-cbfd86cd-2af7-435f-a208-15671fc46e4b.png)
 
 ### Get landmarks
 
