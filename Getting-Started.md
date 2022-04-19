@@ -700,15 +700,271 @@ Oops, once again I forgot to set the timestamp.\
 But what value should I set for the timestamp this time?
 
 ### Set the correct timestamp
+In the Hello World example, the loop variable `i` was set to the value of `Timestamp`.\
+In practice, however, MediaPipe assumes that the value of `Timestamp` is in microseconds (cf.[mediapipe/framework/timestamp.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/timestamp.h#L85-L87)).
+
+> :bell: There are calculators that care about the absolute value of the `Timestamp`, which causes unintended behavior when used if the value is not in microseconds.
+
+Let's initialize a `Timestamp` with a microsecond value from the start.
+
+```cs
+using Stopwatch = System.Diagnostics.Stopwatch;
+
+var stopwatch = new Stopwatch();
+stopwatch.Start();
+
+var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
+var timestamp = new Timestamp(currentTimestamp);
+```
+
+And the entire code:
+
+```cs
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+using Stopwatch = System.Diagnostics.Stopwatch;
+
+namespace Mediapipe.Unity.Tutorial
+{
+  public class FaceMesh : MonoBehaviour
+  {
+    [SerializeField] private TextAsset _configAsset;
+    [SerializeField] private RawImage _screen;
+    [SerializeField] private int _width;
+    [SerializeField] private int _height;
+    [SerializeField] private int _fps;
+
+    private CalculatorGraph _graph;
+    private ResourceManager _resourceManager;
+
+    private WebCamTexture _webCamTexture;
+    private Texture2D _inputTexture;
+    private Color32[] _pixelData;
+
+    private IEnumerator Start()
+    {
+      if (WebCamTexture.devices.Length == 0)
+      {
+        throw new System.Exception("Web Camera devices are not found");
+      }
+      var webCamDevice = WebCamTexture.devices[0];
+      _webCamTexture = new WebCamTexture(webCamDevice.name, _width, _height, _fps);
+      _webCamTexture.Play();
+
+      yield return new WaitUntil(() => _webCamTexture.width > 16);
+
+      _screen.rectTransform.sizeDelta = new Vector2(_width, _height);
+      _screen.texture = _webCamTexture;
+
+      _inputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+      _pixelData = new Color32[_width * _height];
+
+      _resourceManager = new LocalResourceManager();
+      yield return _resourceManager.PrepareAssetAsync("face_detection_short_range.bytes");
+      yield return _resourceManager.PrepareAssetAsync("face_landmark_with_attention.bytes");
+
+      var stopwatch = new Stopwatch();
+
+      _graph = new CalculatorGraph(_configAsset.text);
+      _graph.StartRun().AssertOk();
+      stopwatch.Start();
+
+      while (true)
+      {
+        _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_pixelData));
+        var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
+        var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
+        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame, new Timestamp(currentTimestamp))).AssertOk();
+
+        yield return new WaitForEndOfFrame();
+      }
+    }
+
+    private void OnDestroy()
+    {
+      if (_webCamTexture != null)
+      {
+        _webCamTexture.Stop();
+      }
+
+      if (_graph != null)
+      {
+        try
+        {
+          _graph.CloseInputStream("input_video").AssertOk();
+          _graph.WaitUntilDone().AssertOk();
+        }
+        finally
+        {
+
+          _graph.Dispose();
+        }
+      }
+    }
+  }
+}
+```
+
+![face-mesh-timestamp](https://user-images.githubusercontent.com/4690128/163901150-53a754a8-d7ce-4ad4-9273-be8a0e495338.png)
+
+Now, it seems to be working.\
+But of course, we want to receive output next.
 
 ### Get ImageFrame
 In the Hello World example, we initialized `OutputStreamPoller` using `CalculatorGraph#AddOutputStreamPoller`.\
-In fact, this plugin provides an **OutputStream API** which makes it easier to handle output, so let's try it this time.
+This time, to handle output more easily, let's use the **OutputStream API** provided by the plugin instead!
 
 ```cs
 var graph = new CalculatorGraph(_configAsset.text);
 var outputVideoStream = new OutputStreasm<ImageFramePacket, ImageFrame>(graph, "output_video");
 ```
+
+This may sound a bit tedious, but both `Packet` type and value type of output must be specified.\
+And before running the `CalculatorGraph`, call `StartPolling`.
+
+```cs
+// NOTE: StartPolling returns Status
+outputVideoStream.StartPolling().AssertOk();
+_graph.StartRun().AssertOk();
+```
+
+To get the next output, call `TryNext`.\
+It returns `true` if the next output is retrieved successfully.
+
+```cs
+if (outputVideoStream.TryGetNext(out var outputVideo))
+{
+  // ...
+}
+```
+
+This time, let's display the output image directly on the screen.
+
+```cs
+// NOTE: TryReadPixelData is implemented in `Mediapipe.Unity.ImageFrameExtension`.
+// using Mediapipe.Unity;
+
+var outputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+_screen.texture = outputTexture;
+
+if (outputVideoStream.TryGetNext(out var outputVideo))
+{
+  outputTexture.LoadRawTextureData(outputVideo.MutablePixelData(), outputVideo.PixelDataSize());
+  outputTexture.Apply();
+}
+```
+
+Now our code should look something like this.
+
+```cs
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+using Stopwatch = System.Diagnostics.Stopwatch;
+
+namespace Mediapipe.Unity.Tutorial
+{
+  public class FaceMesh : MonoBehaviour
+  {
+    [SerializeField] private TextAsset _configAsset;
+    [SerializeField] private RawImage _screen;
+    [SerializeField] private int _width;
+    [SerializeField] private int _height;
+    [SerializeField] private int _fps;
+
+    private CalculatorGraph _graph;
+    private ResourceManager _resourceManager;
+
+    private WebCamTexture _webCamTexture;
+    private Texture2D _inputTexture;
+    private Color32[] _inputPixelData;
+    private Texture2D _outputTexture;
+
+    private IEnumerator Start()
+    {
+      if (WebCamTexture.devices.Length == 0)
+      {
+        throw new System.Exception("Web Camera devices are not found");
+      }
+      var webCamDevice = WebCamTexture.devices[0];
+      _webCamTexture = new WebCamTexture(webCamDevice.name, _width, _height, _fps);
+      _webCamTexture.Play();
+
+      yield return new WaitUntil(() => _webCamTexture.width > 16);
+
+      _screen.rectTransform.sizeDelta = new Vector2(_width, _height);
+
+      _inputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+      _inputPixelData = new Color32[_width * _height];
+      _outputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+
+      _screen.texture = _outputTexture;
+
+      _resourceManager = new LocalResourceManager();
+      yield return _resourceManager.PrepareAssetAsync("face_detection_short_range.bytes");
+      yield return _resourceManager.PrepareAssetAsync("face_landmark_with_attention.bytes");
+
+      var stopwatch = new Stopwatch();
+
+      _graph = new CalculatorGraph(_configAsset.text);
+      var outputVideoStream = new OutputStream<ImageFramePacket, ImageFrame>(_graph, "output_video");
+      outputVideoStream.StartPolling().AssertOk();
+      _graph.StartRun().AssertOk();
+      stopwatch.Start();
+
+      while (true)
+      {
+        _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_inputPixelData));
+        var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
+        var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
+        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame, new Timestamp(currentTimestamp))).AssertOk();
+
+        yield return new WaitForEndOfFrame();
+
+        if (outputVideoStream.TryGetNext(out var outputVideo))
+        {
+          _outputTexture.LoadRawTextureData(outputVideo.MutablePixelData(), outputVideo.PixelDataSize());
+          _outputTexture.Apply();
+        }
+      }
+    }
+
+    private void OnDestroy()
+    {
+      if (_webCamTexture != null)
+      {
+        _webCamTexture.Stop();
+      }
+
+      if (_graph != null)
+      {
+        try
+        {
+          _graph.CloseInputStream("input_video").AssertOk();
+          _graph.WaitUntilDone().AssertOk();
+        }
+        finally
+        {
+
+          _graph.Dispose();
+        }
+      }
+    }
+  }
+}
+```
+
+Let's try running!
+
+![face-mesh-flipped-vertically](https://user-images.githubusercontent.com/4690128/163907266-c9a1a58f-9de2-4de2-8b17-ba034a4f7110.png)
+
+Hmm, it seems to be working, but the top and bottom appear to be reversed.
+
+### Coordinate System
+
 
 # Coordinate Transformation
 
