@@ -1030,6 +1030,8 @@ This time it should work correctly.
 #### Glog
 #### Verbose Log
 
-## GPU Compute
+## Official Solution (GPU)
 
-## Non-blocking
+## Other topics
+### SidePacket
+### Non-blocking
