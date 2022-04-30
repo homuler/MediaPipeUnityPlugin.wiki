@@ -129,7 +129,7 @@ Note that it must not throw exceptions because it is called from C++ code (so yo
 
 #### UnityEngine.UnityException: * can only be called from the main thread.
 
-As mentioned above, the callback isn't called from the main thread, so you cannot most Unity APIs.\
+As mentioned above, the callback isn't called from the main thread, so you cannot call most Unity APIs.\
 One way to avoid this error is to simply set the output value to a variable in the callback, and access later in the event functions (e.g. `Update`, `LateUpdate`).
 
 See [sample code](https://github.com/homuler/MediaPipeUnityPlugin/blob/333279e132c9601b1809260732804eaede989d2a/Assets/Mediapipe/Samples/Scenes/Holistic/HolisticTrackingSolution.cs#L175-L178) for more details.
