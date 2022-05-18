@@ -566,7 +566,7 @@ Well, it's not so easy, is it?
 It looks like `LocalFileContentsCalculator` failed to load `face_landmark_with_attention.tflite`.\
 In the next section, we will resolve this error.
 
-> :warning: If you get error messages like the following, go to [...].
+> :warning: If you get error messages like the following, go to [Officla Solution (GPU)](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Getting-Started#official-solution-gpu).
 > ```txt
 > F20220418 11:58:05.626176 230087 calculator_graph.cc:126] Non-OK-status: Initialize(config) status: NOT_FOUND: ValidatedGraphConfig Initialization failed.
 > No registered object with name: FaceLandmarkFrontCpu; Unable to find Calculator "FaceLandmarkFrontCpu"
