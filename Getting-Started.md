@@ -70,15 +70,6 @@ Choose your favorite method from the following options.
 # Tutorial
 > :bell: If you are not familiar with MediaPipe, you may want to read the [Framework Concepts](https://google.github.io/mediapipe/framework_concepts/framework_concepts.html) article first.
 
-## Emoji Legend
-> :skull_and_crossbones: This is a serious warning. It is used to refer to matters that may cause the application/UnityEditor to crash.
-
-> :warning: This is a warning. It is used to refer to matters that may cause errors.
-
-> :bell: It is used to refer to other matters that require extra attention.
-
-> :bulb: It is used to refer to tips.
-
 ## Hello World!
 Let's write our first program!
 
