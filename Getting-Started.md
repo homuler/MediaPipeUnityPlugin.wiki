@@ -70,6 +70,8 @@ Choose your favorite method from the following options.
 # Tutorial
 > :bell: If you are not familiar with MediaPipe, you may want to read the [Framework Concepts](https://google.github.io/mediapipe/framework_concepts/framework_concepts.html) article first.
 
+> :skull_and_crossbones: On Windows, some of the following code may crash your UnityEditor. See https://github.com/homuler/MediaPipeUnityPlugin/wiki/FAQ#unityeditor-crashes for more details.
+
 ## Hello World!
 Let's write our first program!
 
