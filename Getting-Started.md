@@ -9,7 +9,16 @@
     - [Send input](#send-input)
     - [Get output](#get-output)
     - [More Tips](#more-tips)
-  - Official Solution
+  - Official Solution(#official-solution)
+    - [Setup WebCamTexture](#setup-webcamtexture)
+    - [Send ImageFrame](#send-imageframe)
+    - [Load model files](#load-model-files)
+    - [Set the correct timestamp](#set-the-correct-timestamp)
+    - [Get ImageFrame](#get-imageframe)
+    - [Coordinate System](#coordinate-system)
+    - [Get landmarks](#get-landmarks)
+    - [Annotation](#annotation)
+    - [More Tips](#more-tips-1)
 
 # Preparation
 ## Build / Installation
@@ -1040,6 +1049,8 @@ if (multiFaceLandmarksStream.TryGetNext(out var multiFaceLandmarks))
 Note that the output values are in the Image Coordinate System.\
 To convert them to the Unity local coordinates, you can use methods defined in `ImageCoordinateSystem`.
 
+> :bell: Which coordinate system the output is based on depends on the solution. For example, The Objectron Graph uses the Camera Coordinate System instead of the Image Coordinate System.
+
 ```cs
 // using Mediapipe.Unity.CoordinateSystem;
 
@@ -1353,9 +1364,6 @@ Glog.Initialize("MediaPipeUnityPlugin");
 > To suppress it, you need to call `Glog.Initialize`.\
 > However, without setting `true` to `Glog.Logtostderr`, glog won't output to `Editor.log` / `Player.log`.
 
-#### Configure OutputStream
-
-
 #### Load ImageFrame fast
 In [this section](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Getting-Started#get-imageframe), we used `ImageFrame#TryReadPixelData` and `Texture2D#SetPixels32` to render the output image.
 
@@ -1372,4 +1380,4 @@ In this case, the orientation of the image must be adjusted as well.
 
 ## Other topics
 ### SidePacket
-### Non-blocking
+### OutputStream API
