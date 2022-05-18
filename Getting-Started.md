@@ -1357,7 +1357,16 @@ Glog.Initialize("MediaPipeUnityPlugin");
 
 
 #### Load ImageFrame fast
+In [this section](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Getting-Started#get-imageframe), we used `ImageFrame#TryReadPixelData` and `Texture2D#SetPixels32` to render the output image.
 
+Using `Texture2D#LoadRawTextureData`, we can do it a little faster.
+
+```cs
+_outputTexture.LoadRawTextureData(outputVideo.MutablePixelData(), outputVideo.PixelDataSize());
+_outputTexture.Apply();
+```
+
+In this case, the orientation of the image must be adjusted as well.
 
 ## Official Solution (GPU)
 
