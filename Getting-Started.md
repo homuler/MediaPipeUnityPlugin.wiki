@@ -9,7 +9,7 @@
     - [Send input](#send-input)
     - [Get output](#get-output)
     - [More Tips](#more-tips)
-  - Official Solution(#official-solution)
+  - [Official Solution](#official-solution)
     - [Setup WebCamTexture](#setup-webcamtexture)
     - [Send ImageFrame](#send-imageframe)
     - [Load model files](#load-model-files)
@@ -19,6 +19,10 @@
     - [Get landmarks](#get-landmarks)
     - [Annotation](#annotation)
     - [More Tips](#more-tips-1)
+  - Officla Solution (GPU)
+  - Other Topics
+    - Side Packet
+    - OutputStream API
 
 # Preparation
 ## Build / Installation
