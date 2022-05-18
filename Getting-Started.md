@@ -1320,8 +1320,6 @@ namespace Mediapipe.Unity.Tutorial
 ![face-mesh-annotation](https://user-images.githubusercontent.com/4690128/168990750-92cc31c4-b711-4eb5-a9cf-cccad45a7d62.png)
 
 ### More Tips
-#### Load ImageFrame fast
-#### Configure OutputStream
 #### Logging
 By default, the plugin outputs INFO level logs.\
 You can change the log level at runtime.
@@ -1354,6 +1352,12 @@ Glog.Initialize("MediaPipeUnityPlugin");
 > ```
 > To suppress it, you need to call `Glog.Initialize`.\
 > However, without setting `true` to `Glog.Logtostderr`, glog won't output to `Editor.log` / `Player.log`.
+
+#### Configure OutputStream
+
+
+#### Load ImageFrame fast
+
 
 ## Official Solution (GPU)
 
