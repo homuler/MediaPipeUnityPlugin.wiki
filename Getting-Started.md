@@ -245,7 +245,7 @@ graph.StartRun().AssertOk();
 `CalculatorGraph#AddOutputStreamPoller<T>` returns a `StatusOr<T>` object.\
 `StatusOr<T>` is similar to `Status`, but it can contain a value if the `Status` is OK.
 
-> :bell: In production, you should check if it's OK before calling `StatusOr<V>#Value`.
+> :warning: In production, you should check if it's OK before calling `StatusOr<V>#Value`.
 > ```cs
 > var statusOrPoller = graph.AddOutputStreamPoller<string>("out");
 > if (statusOrPoller.Ok())
@@ -404,11 +404,6 @@ namespace Mediapipe.Unity.Tutorial
 
       _screen.rectTransform.sizeDelta = new Vector2(_width, _height);
       _screen.texture = _webCamTexture;
-
-      while (true)
-      {
-        yield return new WaitForEndOfFrame();
-      }
     }
 
     private void OnDestroy()
@@ -441,7 +436,7 @@ graph.StartRun().AssertOk();
 In MediaPipe, image data on the CPU is stored in a class called `ImageFrame`.\
 Let's initialize an `ImageFrame` instance from the `WebCamTexture` image.
 
-> :bulb: On the other hand, image data on the GPU is stored in a class called `GpuBuffer`.
+> :bell: On the other hand, image data on the GPU is stored in a class called `GpuBuffer`.
 
 We can initialize an `ImageFrame` instance using `NativeArray<byte>`.\
 Here, although not the best from the perspective of the performance, we will copy the `WebCamTexture` data to `Texture2D` to obtain a `NativeArray<byte>`.
@@ -471,7 +466,7 @@ It's the byte offset between a pixel value and the same pixel and channel in the
 In most cases, this is equal to the product of the width and the number of channels.
 
 As usual, initialize a `Packet` and send it to the `CalculatorGraph`.\
-Note that the input stream name is "input_video" and the input type is `ImageFrame` this time.
+Note that the input stream name is `"input_video"` and the input type is `ImageFrame` this time.
 
 ```cs
 graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame)).AssertOk();
@@ -580,7 +575,7 @@ In the next section, we will resolve this error.
 
 ### Load model files
 To load model files on Unity, we need to resolve their paths because they are hardcoded.\
-Not only that, we even need to _save_ the file in a specific path because some calculators are written to read dependent resources from the file system.
+Not only that, we even need to _save_ the file in a specific path because some calculators will read the required resources from the file system.
 
 > :bulb: The path to save is not fixed since we can translate each model path into an arbitrary path.
 
@@ -597,18 +592,20 @@ yield return resourceManager.PrepareAssetAsync("dependent_asset_name");
 In development / production, you can choose either `StreamingAssetResourceManager` or `AssetBundleResourceManager`.\
 For example, `StreamingAssetResourceManager` will load model files from [`Application.streamingAssetsPath`](https://docs.unity3d.com/Manual/StreamingAssets.html).
 
+> :warning: To use `StreamingAssetResourceManager`, you need to place dependent assets under `Assets/StreamingAssets`. You can usually copy those assets from `Packages/com.github.homuler.mediapipe/Runtime/Resources`.
 ```cs
-// NOTE: Dependent assets must be placed under `Assets/StreamingAssets`.
 var resourceManager = new StreamingAssetsResourceManager();
 yield return resourceManager.PrepareAssetAsync("dependent_asset_name");
 ```
 
-> :warning: `ResourceManager` class can be initialized only once. In other words, you cannot use both `StreamingAssetResourceManager` and `AssetBundleResourceManager` in one application.
+> :warning: `ResourceManager` class can be initialized only once. As a consequence, you cannot use both `StreamingAssetResourceManager` and `AssetBundleResourceManager` in one application.
 
 Now, let's get back to the code.
 
 After trial and error, we find that we need to prepare files `face_detection_short_range.tflite` and `face_landmark_with_attention.tflite`.\
 Unity does not support [`.tflite` extension](https://docs.unity3d.com/Manual/class-TextAsset.html), so this plugin adopts the `.bytes` extension instead.
+
+> :bell: A `.bytes` file has the same contents as the corresponding `.tflite` file, just with a different extension.
 
 Now the entire code will look like this.
 
@@ -705,7 +702,7 @@ But what value should I set for the timestamp this time?
 In the Hello World example, the loop variable `i` was set to the value of `Timestamp`.\
 In practice, however, MediaPipe assumes that the value of `Timestamp` is in microseconds (cf.[mediapipe/framework/timestamp.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/timestamp.h#L85-L87)).
 
-> :bell: There are calculators that care about the absolute value of the `Timestamp`, which causes unintended behavior when used if the value is not in microseconds.
+> :bell: There are calculators that care about the absolute value of the `Timestamp`. Such calculators will behave unintentionally if the timestamp value is not in microseconds.
 
 Let's initialize a `Timestamp` with a microsecond value from the start.
 
