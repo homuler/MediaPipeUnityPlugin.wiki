@@ -1037,8 +1037,8 @@ if (multiFaceLandmarksStream.TryGetNext(out var multiFaceLandmarks))
 }
 ```
 
-Note that the output value is in the Image Coordinate System.\
-To convert it to the Unity local coordinates, you can use methods defined in `ImageCoordinateSystem`.
+Note that the output values are in the Image Coordinate System.\
+To convert them to the Unity local coordinates, you can use methods defined in `ImageCoordinateSystem`.
 
 ```cs
 // using Mediapipe.Unity.CoordinateSystem;
@@ -1173,8 +1173,151 @@ namespace Mediapipe.Unity.Tutorial
 
 ![face-mesh-get-landmarks](https://user-images.githubusercontent.com/4690128/168980348-f6cc6a17-b84c-4918-a8c9-77c22949be0d.png)
 
-
 ### Annotation
+You may want to render annotations on the screen to verify that the graph is working correctly.\
+This section describes how to do that using the plugin.
+
+First, create an empty object (let us call it `Annotation Layer`) below the `Screen` object.
+
+> :bell: If you want to render multiple annotations, this `Annotation Layer` object will be the parent of all those annotations. 
+
+![face-mesh-create-annotation-layer](https://user-images.githubusercontent.com/4690128/168986273-5c90bf13-233d-4ace-922b-d72137931716.png)
+
+Remove `RectTransform` from `Annotation Layer`, since it will be configured automatically later.
+![face-mesh-remove-rect-transform](https://user-images.githubusercontent.com/4690128/168986604-4fe61077-500d-4708-93f1-f60a3efe25bf.png)
+
+Second, drag and drop the `Multi FaceLandmarkList Annotation` object below `Annotation Layer`.
+
+> :bell: Various annotation objects are placed under `Packages/com.github.homuler.mediapipe/Runtime/Objects`. Choose the appropriate one depending on the output type.
+
+![face-mesh-drop-annotation](https://user-images.githubusercontent.com/4690128/168987307-b28d8282-b6b9-484d-9410-4f6bd917a1ac.png)
+
+Finally, attach `MultiFaceLandmarkListAnnotationController` to `Annotation Layer` and set the child `Multi FaceLandmarkList Annotation` to the `Annotation` attribute.
+![face-mesh-annotation-controller](https://user-images.githubusercontent.com/4690128/168988492-266b7556-fddd-4206-85a0-697f8fd22a0e.png)
+
+Now you can render annotations using `MultiFaceLandmarkListAnnotationController`.
+
+```cs
+// [SerializeField] private MultiFaceLandmarkListAnnotationController _multiFaceLandmarksAnnotationController;
+
+if (multiFaceLandmarksStream.TryGetNext(out var multiFaceLandmarks))
+{
+  _multiFaceLandmarksAnnotationController.DrawNow(multiFaceLandmarks);
+}
+else
+{
+  _multiFaceLandmarksAnnotationController.DrawNow(null);
+}
+```
+
+It is no longer necessary to view the MediaPipe output image.\
+After refactoring, the code should look like this.
+
+```cs
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+using Stopwatch = System.Diagnostics.Stopwatch;
+
+namespace Mediapipe.Unity.Tutorial
+{
+  public class FaceMesh : MonoBehaviour
+  {
+    [SerializeField] private TextAsset _configAsset;
+    [SerializeField] private RawImage _screen;
+    [SerializeField] private int _width;
+    [SerializeField] private int _height;
+    [SerializeField] private int _fps;
+    [SerializeField] private MultiFaceLandmarkListAnnotationController _multiFaceLandmarksAnnotationController;
+
+    private CalculatorGraph _graph;
+    private ResourceManager _resourceManager;
+
+    private WebCamTexture _webCamTexture;
+    private Texture2D _inputTexture;
+    private Color32[] _inputPixelData;
+
+    private IEnumerator Start()
+    {
+      if (WebCamTexture.devices.Length == 0)
+      {
+        throw new System.Exception("Web Camera devices are not found");
+      }
+      var webCamDevice = WebCamTexture.devices[0];
+      _webCamTexture = new WebCamTexture(webCamDevice.name, _width, _height, _fps);
+      _webCamTexture.Play();
+
+      yield return new WaitUntil(() => _webCamTexture.width > 16);
+
+      _screen.rectTransform.sizeDelta = new Vector2(_width, _height);
+
+      _inputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+      _inputPixelData = new Color32[_width * _height];
+
+      _screen.texture = _webCamTexture;
+
+      _resourceManager = new LocalResourceManager();
+      yield return _resourceManager.PrepareAssetAsync("face_detection_short_range.bytes");
+      yield return _resourceManager.PrepareAssetAsync("face_landmark_with_attention.bytes");
+
+      var stopwatch = new Stopwatch();
+
+      _graph = new CalculatorGraph(_configAsset.text);
+      var multiFaceLandmarksStream = new OutputStream<NormalizedLandmarkListVectorPacket, List<NormalizedLandmarkList>>(_graph, "multi_face_landmarks");
+      multiFaceLandmarksStream.StartPolling().AssertOk();
+      _graph.StartRun().AssertOk();
+      stopwatch.Start();
+
+      var screenRect = _screen.GetComponent<RectTransform>().rect;
+
+      while (true)
+      {
+        _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_inputPixelData));
+        var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
+        var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
+        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame, new Timestamp(currentTimestamp))).AssertOk();
+
+        yield return new WaitForEndOfFrame();
+
+        if (multiFaceLandmarksStream.TryGetNext(out var multiFaceLandmarks))
+        {
+          _multiFaceLandmarksAnnotationController.DrawNow(multiFaceLandmarks);
+        }
+        else
+        {
+          _multiFaceLandmarksAnnotationController.DrawNow(null);
+        }
+      }
+    }
+
+    private void OnDestroy()
+    {
+      if (_webCamTexture != null)
+      {
+        _webCamTexture.Stop();
+      }
+
+      if (_graph != null)
+      {
+        try
+        {
+          _graph.CloseInputStream("input_video").AssertOk();
+          _graph.WaitUntilDone().AssertOk();
+        }
+        finally
+        {
+
+          _graph.Dispose();
+        }
+      }
+    }
+  }
+}
+```
+
+![face-mesh-annotation](https://user-images.githubusercontent.com/4690128/168990750-92cc31c4-b711-4eb5-a9cf-cccad45a7d62.png)
 
 ### More Tips
 #### Load ImageFrame fast
