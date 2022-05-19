@@ -12,6 +12,6 @@
 
 > :bell: It is used to refer to other matters that require extra attention.
 
-> :bulb: It is used to refer to tips.
+> :bulb: Tips
 
-> :construction: WIP.
+> :construction: WIP
