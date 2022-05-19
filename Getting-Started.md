@@ -19,7 +19,7 @@
     - [Get landmarks](#get-landmarks)
     - [Annotation](#annotation)
     - [More Tips](#more-tips-1)
-  - Officla Solution (GPU)
+  - [Officla Solution (GPU)](#official-solution-gpu)
   - Other Topics
     - Side Packet
     - OutputStream API
