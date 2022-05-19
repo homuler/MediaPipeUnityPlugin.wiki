@@ -19,7 +19,7 @@
     - [Get landmarks](#get-landmarks)
     - [Annotation](#annotation)
     - [More Tips](#more-tips-1)
-  - [Officla Solution (GPU)](#official-solution-gpu)
+  - [Official Solution (GPU)](#official-solution-gpu)
   - Other Topics
     - Side Packet
     - OutputStream API
@@ -1384,6 +1384,8 @@ In this case, the orientation of the image must be adjusted as well.
 > :warning: To test the code in this section, you need to build native libraries with GPU enabled.
 
 > :note: The code in this section is based on [Official Solution (CPU) - Get ImageFrame](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Getting-Started#get-imageframe).
+
+> :bulb: See [GPU Compute](https://github.com/homuler/MediaPipeUnityPlugin/wiki/API-Overview#gpu-compute) for more details.
 
 When you built native libraries with GPU enabled, you need to initialize GPU resources before running the `CalculatorGraph`.
 
