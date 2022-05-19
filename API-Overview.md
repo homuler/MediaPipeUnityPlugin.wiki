@@ -745,6 +745,17 @@ private static void OnRelease(uint textureName, IntPtr syncTokenPtr)
 ```
 
 ## Logging
+### Logger
+This plugin uses the `Mediapipe.Unity.Logger` class to output logs.
+
+> :bell: You need to enable `Development Build` to see the log.
+
+You can change the log level to get more verbose logs.
+
+```cs
+Logger.MinLogLevel = Logger.LogLevel.Debug;
+```
+
 ### Glog
 MediaPipe uses [Google Logging Library](https://github.com/google/glog) internally and this plugin ports APIs to configure it.\
 See also [glog#setting-flags](https://github.com/google/glog#setting-flags).
