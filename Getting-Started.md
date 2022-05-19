@@ -1,5 +1,3 @@
-:construction:
-
 - [Preparation](#preparation)
   - [Build / Installation](#build--installation)
   - [Test](#test)
