@@ -1340,7 +1340,7 @@ By default, the plugin outputs INFO level logs.\
 You can change the log level at runtime.
 
 ```cs
-Mediapipe.Unity.Logger.minLogLevel = Logger.LogLevel.Debug;
+Mediapipe.Unity.Logger.MinLogLevel = Logger.LogLevel.Debug;
 ```
 
 ##### Glog
