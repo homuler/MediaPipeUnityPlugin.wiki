@@ -15,7 +15,7 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
     - [GpuBuffer](#gpubuffer)
     - [GlSyncPoint](#glsyncpoint)
   - [Logging](#logging)
-- [MediaPipe Unity API](#mediapipe-unity-api)
+- :construction: [MediaPipe Unity API](#mediapipe-unity-api)
   - [ResourceManager](#resourcemanager)
   - [OutputStream](#outputstream)
   - [CoordinateSystem](#coordinatesystem)
