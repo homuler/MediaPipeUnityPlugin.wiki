@@ -18,7 +18,7 @@
     - [Annotation](#annotation)
     - [More Tips](#more-tips-1)
   - [Official Solution (GPU)](#official-solution-gpu)
-  - Other Topics
+  - :construction: Other Topics
     - Side Packet
     - OutputStream API
 
