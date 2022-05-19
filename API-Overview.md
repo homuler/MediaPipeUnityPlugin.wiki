@@ -1,5 +1,3 @@
-:construction:
-
 It is assumed that you have read the [Framework Concepts](https://google.github.io/mediapipe/framework_concepts/framework_concepts.html) article, so if you haven't read it yet, I recommend you do.
 
 - [MediaPipe API](#mediapipe-api)
