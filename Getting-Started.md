@@ -1381,6 +1381,189 @@ _outputTexture.Apply();
 In this case, the orientation of the image must be adjusted as well.
 
 ## Official Solution (GPU)
+> :warning: To test the code in this section, you need to build native libraries with GPU enabled.
+
+> :note: The code in this section is based on [Official Solution (CPU) - Get ImageFrame](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Getting-Started#get-imageframe).
+
+When you built native libraries with GPU enabled, you need to initialize GPU resources before running the `CalculatorGraph`.
+
+```cs
+yield return GpuManager.Initialize();
+
+if (!GpuManager.IsInitialized)
+{
+  throw new System.Exception("Failed to initialize GPU resources");
+}
+
+_graph = new CalculatorGraph(_configAsset.text);
+_graph.SetGpuResources(GpuManager.GpuResources).AssertOk();
+```
+
+Note that you need to dispose of GPU resources when the program exits.
+```cs
+private void OnDestroy()
+{
+  GpuManager.Shutdown();
+}
+```
+
+The rest is the same as in the case of the CPU.
+
+Here is a sample code.
+Before running, don't forget to set `face_mesh_desktop_live_gpu.txt` to `_configAsset`.
+
+```cs
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+using Stopwatch = System.Diagnostics.Stopwatch;
+
+namespace Mediapipe.Unity.Tutorial
+{
+  public class FaceMesh : MonoBehaviour
+  {
+    [SerializeField] private TextAsset _configAsset;
+    [SerializeField] private RawImage _screen;
+    [SerializeField] private int _width;
+    [SerializeField] private int _height;
+    [SerializeField] private int _fps;
+
+    private CalculatorGraph _graph;
+    private ResourceManager _resourceManager;
+
+    private WebCamTexture _webCamTexture;
+    private Texture2D _inputTexture;
+    private Color32[] _inputPixelData;
+    private Texture2D _outputTexture;
+    private Color32[] _outputPixelData;
+
+    private IEnumerator Start()
+    {
+      if (WebCamTexture.devices.Length == 0)
+      {
+        throw new System.Exception("Web Camera devices are not found");
+      }
+      var webCamDevice = WebCamTexture.devices[0];
+      _webCamTexture = new WebCamTexture(webCamDevice.name, _width, _height, _fps);
+      _webCamTexture.Play();
+
+      yield return new WaitUntil(() => _webCamTexture.width > 16);
+      yield return GpuManager.Initialize();
+
+      if (!GpuManager.IsInitialized)
+      {
+        throw new System.Exception("Failed to initialize GPU resources");
+      }
+
+      _screen.rectTransform.sizeDelta = new Vector2(_width, _height);
+
+      _inputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+      _inputPixelData = new Color32[_width * _height];
+      _outputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
+      _outputPixelData = new Color32[_width * _height];
+
+      _screen.texture = _outputTexture;
+
+      _resourceManager = new LocalResourceManager();
+      yield return _resourceManager.PrepareAssetAsync("face_detection_short_range.bytes");
+      yield return _resourceManager.PrepareAssetAsync("face_landmark_with_attention.bytes");
+
+      var stopwatch = new Stopwatch();
+
+      _graph = new CalculatorGraph(_configAsset.text);
+      _graph.SetGpuResources(GpuManager.GpuResources).AssertOk();
+
+      var outputVideoStream = new OutputStream<ImageFramePacket, ImageFrame>(_graph, "output_video");
+      outputVideoStream.StartPolling().AssertOk();
+      _graph.StartRun().AssertOk();
+      stopwatch.Start();
+
+      while (true)
+      {
+        _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_inputPixelData));
+        var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
+        var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
+        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame, new Timestamp(currentTimestamp))).AssertOk();
+
+        yield return new WaitForEndOfFrame();
+
+        if (outputVideoStream.TryGetNext(out var outputVideo))
+        {
+          if (outputVideo.TryReadPixelData(_outputPixelData))
+          {
+            _outputTexture.SetPixels32(_outputPixelData);
+            _outputTexture.Apply();
+          }
+        }
+      }
+    }
+
+    private void OnDestroy()
+    {
+      if (_webCamTexture != null)
+      {
+        _webCamTexture.Stop();
+      }
+
+      if (_graph != null)
+      {
+        try
+        {
+          _graph.CloseInputStream("input_video").AssertOk();
+          _graph.WaitUntilDone().AssertOk();
+        }
+        finally
+        {
+
+          _graph.Dispose();
+        }
+      }
+
+      GpuManager.Shutdown();
+    }
+  }
+}
+```
+
+Let's try to run the sample scene.
+![face-mesh-gpu-packet-type-error](https://user-images.githubusercontent.com/4690128/169201626-5afb2c37-25d6-4cd6-94e1-da048c362e0d.png)
+
+```txt
+MediaPipeException: INVALID_ARGUMENT: Graph has errors: 
+Packet type mismatch on calculator outputting to stream "input_video": The Packet stores "mediapipe::ImageFrame", but "mediapipe::GpuBuffer" was requested.
+  at Mediapipe.Status.AssertOk () [0x00014] in /home/homuler/Development/unity/MediaPipeUnityPlugin/Packages/com.github.homuler.mediapipe/Runtime/Scripts/Framework/Port/Status.cs:149 
+  at Mediapipe.Unity.Tutorial.FaceMesh+<Start>d__12.MoveNext () [0x00281] in /home/homuler/Development/unity/MediaPipeUnityPlugin/Assets/MediaPipeUnity/Tutorial/Official Solution/FaceMesh.cs:67 
+  at UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) [0x00020] in /home/bokken/buildslave/unity/buil
+d/Runtime/Export/Scripting/Coroutines.cs:17 
+```
+
+It seems that the official solution graph expects `mediapipe::GpuBuffer`, but we're putting `mediapipe::ImageFrame` to the input stream.\
+So let's convert the input using `ImageFrameToGpuBufferCalculator`.
+
+```txt
+node: {
+  calculator: "ImageFrameToGpuBufferCalculator"
+  input_stream: "throttled_input_video"
+  output_stream: "throttled_input_video_gpu"
+}
+```
+We also need to convert the output from `mediapipe::GpuBuffer` to `mediapipe::ImageFrame`.
+
+```txt
+node: {
+  calculator: "GpuBufferToImageFrameCalculator"
+  input_stream: "output_video_gpu"
+  output_stream: "output_video"
+}
+```
+
+> :bell: You need to change some `Calculator` inputs and outputs as well, but this is left as an exercise.
+
+If everything is fine, the result would be like this.
+![face-mesh-gpu](https://user-images.githubusercontent.com/4690128/169202939-2d517d24-51c0-4442-84e2-4dde2136441c.png)
+
+See [Coordinate System](https://github.com/homuler/MediaPipeUnityPlugin/wiki/Getting-Started#coordinate-system) for information on how to correct the orientation of the image.
 
 ## Other topics
 ### SidePacket
