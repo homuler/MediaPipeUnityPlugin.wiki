@@ -88,6 +88,8 @@ Let's write our first program!
 
 > :bell: The following code is based on [mediapipe/examples/desktop/examples/hello_world/hello_world.cc](https://github.com/google/mediapipe/blob/cf101e62a9d49a51be76836b2b8e5ba5c06b5da0/mediapipe/examples/desktop/hello_world/hello_world.cc).
 
+> :bell: You can use [Tutorial/Hello World](https://github.com/homuler/MediaPipeUnityPlugin/tree/be96374adcc895dc9f675241333862b22cf61107/Assets/MediaPipeUnity/Tutorial/Hello%20World) as a template.
+
 ### Send input
 To run the Calculators provided by MediaPipe, we usually need to initialize a `CalculatorGraph`, so let's do that first!
 
@@ -381,8 +383,12 @@ void OnApplicationQuit()
 ## Official Solution
 In this section, let's try running the Face Mesh Solution.
 
+> :bell: You can use [Tutorial/Official Solution](https://github.com/homuler/MediaPipeUnityPlugin/tree/be96374adcc895dc9f675241333862b22cf61107/Assets/MediaPipeUnity/Tutorial/Official%20Solution) as a template.
+
 ### Setup WebCamTexture
 First, let's display the Web Camera image on the screen.
+
+> :bell: The code in this section is already saved to [`Tutorial/Official Solution/FaceMesh.cs`](https://github.com/homuler/MediaPipeUnityPlugin/blob/be96374adcc895dc9f675241333862b22cf61107/Assets/MediaPipeUnity/Tutorial/Official%20Solution/FaceMesh.cs)
 
 ```cs
 using System.Collections;
@@ -436,6 +442,8 @@ If everything is fine, your screen will look like this.
 Now let's try [`face_mesh_desktop_live.pbtxt`](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/graphs/face_mesh/face_mesh_desktop_live.pbtxt), the official Face Mesh sample!
 
 > :warning: To run the graph, you must build native libraries with GPU _disabled_.
+
+> :bell: `face_mesh_desktop_live.pbtxt` is saved as [`Tutorial/Official Solution/face_mesh_desktop_live.txt`](https://github.com/homuler/MediaPipeUnityPlugin/blob/be96374adcc895dc9f675241333862b22cf61107/Assets/MediaPipeUnity/Tutorial/Official%20Solution/face_mesh_desktop_live.txt).
 
 First, initialize a `CalculatorGraph` as in the Hello World example.
 
@@ -1411,6 +1419,8 @@ The rest is the same as in the case of the CPU.
 
 Here is a sample code.
 Before running, don't forget to set `face_mesh_desktop_live_gpu.txt` to `_configAsset`.
+
+> :bell: `face_mesh_desktop_live_gpu.pbtxt` is saved as [`Tutorial/Official Solution/face_mesh_desktop_live_gpu.txt`](https://github.com/homuler/MediaPipeUnityPlugin/blob/be96374adcc895dc9f675241333862b22cf61107/Assets/MediaPipeUnity/Tutorial/Official%20Solution/face_mesh_desktop_live_gpu.txt).
 
 ```cs
 using System.Collections;
