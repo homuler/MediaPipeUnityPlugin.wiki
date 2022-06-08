@@ -310,6 +310,8 @@ If you are using another distribution, please replace some of the commands.
 1. Run [build command](#build-command)
 
 ## Windows
+> :warning: You MUST NOT set `core.autocrlf` in `.gitconfig` (run `git config -l`).
+To build libraries successfully, you need to check out the source code _as it is_ without changing the line feed code.
 
 ### Docker Windows Container
 
