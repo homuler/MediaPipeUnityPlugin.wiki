@@ -546,6 +546,12 @@ python build.py build --desktop cpu -vv
 
 # Build for Desktop, Android, and iOS
 python build.py build --desktop cpu --android arm64 --ios arm64 -vv
+
+# Specify Android NDK level
+python build.py build --android arm64 --android_ndk_api_level 21 -vv
+
+# Specify required solutions
+python build.py build --desktop gpu --solutions face_mesh hands pose -vv
 ```
 
 You can also specify compilation mode and linker options.
