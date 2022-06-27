@@ -544,6 +544,9 @@ python build.py build --desktop gpu --opencv cmake -vv
 # Build for Desktop with GPU disabled.
 python build.py build --desktop cpu -vv
 
+# Build a Universal macOS Library (macOS only).
+python build.py build --desktop cpu --opencv cmake --macos_universal -vv
+
 # Build for Desktop, Android, and iOS
 python build.py build --desktop cpu --android arm64 --ios arm64 -vv
 
