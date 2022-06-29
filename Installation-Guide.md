@@ -351,7 +351,7 @@ To build libraries successfully, you need to check out the source code _as it is
 
    git clone https://github.com/bazelbuild/bazel.git C:\bazel
    cd C:\bazel
-   git checkout 5.0.0
+   git checkout 5.2.0
    git apply ..\mediapipe\third_party\bazel_android_fixes.diff
    bazel --output_user_root=C:\_bzl build --java_runtime_version=remotejdk_11 //src:bazel.exe
    cp bazel-bin\src\bazel.exe C:\bin
