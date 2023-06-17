@@ -55,27 +55,10 @@ Please go to the article for each OS for more details.
    Make sure you can run `docker` command without using `sudo`.
 
 1. Build a Docker image
+   - Ubuntu 20.04 image
 
-   There are two `Dockerfile`s, based on Arch Linux and Ubuntu 18.04 images respectively, so use whichever you prefer.\
-   Each of them uses a different version of GLIBC.
-
-   - Arch Linux image
-
-     ```sh
+     ```
      docker build --build-arg UID=$(id -u) -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile
-
-     # You can specify MIRROR_COUNTRY to increase download speed
-     docker build --build-arg RANKMIRROS=true \
-                  --build-arg MIRROR_COUNTRY=FR,GB \
-                  --build-arg UID=$(id -u) \
-                  -t mediapipe_unity:latest . \
-                  -f docker/linux/x86_64/Dockerfile
-     ```
-
-   - Ubuntu 18.04 image
-
-     ```
-     docker build --build-arg UID=$(id -u) -t mediapipe_unity:latest . -f docker/linux/x86_64/Dockerfile.ubuntu
      ```
 
 1. Run a Docker container
