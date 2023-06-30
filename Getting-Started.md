@@ -1356,7 +1356,7 @@ You can configure it by [setting flags](https://github.com/google/glog#setting-f
 ```cs
 Glog.Logtostderr = true; // when true, log will be output to `Editor.log` / `Player.log` 
 Glog.minLogLevel = 0; // output INFO logs
-Glog.v = 3; // output more verbose logs
+Glog.V = 3; // output more verbose logs
 ```
 
 To enable those flags, call `Glog.Initialize`.
