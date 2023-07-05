@@ -760,7 +760,7 @@ See also [glog#setting-flags](https://github.com/google/glog#setting-flags).
 
 ```cs
 Glog.Logtostderr = true; // Log messages to stderr (i.e. Editor.log, Player.log) instead of log files.
-Glog.MinLogLevel = 0; // default = 0
+Glog.Minloglevel = 0; // default = 0
 Glog.V = 0; // default = 0
 
 Glog.Initialize("MediaPipeUnityPlugin"); // call `Initialize` after setting flags
