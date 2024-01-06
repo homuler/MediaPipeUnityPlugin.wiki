@@ -31,11 +31,11 @@ You need to initialize `OutputStreamPoller` before running the graph.
 
 ```cs
 // NOTE: `POSE_LANDMARKS` type is `NormalizedLandmarkList`.
-var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller<NormalizedLandmarkList>("pose_landmarks").Value();
+var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller("pose_landmarks");
 
 // You can poll multiple streams at the same time.
 // NOTE: `POSE_ROI` type is `NormalizedRect`;
-var poseRoiStreamPoller = calculatorGraph.AddOutputStreamPoller<NormalizedRect>("pose_roi").Value();
+var poseRoiStreamPoller = calculatorGraph.AddOutputStreamPoller("pose_roi");
 ```
 
 If the output is empty (e.g. no person in the input image), MediaPipe does not send output packets to the stream by default.
@@ -44,7 +44,7 @@ To get an empty packet when there's no output, specify `observeTimestampBounds` 
 > :bell: Since there is no other way to determine if the output is empty, it is basically better to set it to `true`.
 
 ```cs
-var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller<NormalizedLandmarkList>("pose_landmarks", true).Value();
+var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller("pose_landmarks", true);
 ```
 
 ### After running `CalculatorGraph`
@@ -52,15 +52,15 @@ var poseLandmarksStreamPoler = calculatorGraph.AddOutputStreamPoller<NormalizedL
 Once the graph is initialized, send input packets to the input stream, and wait for the output.
 
 ```cs
-ImageFramePacket inputPacket; // initialize it properly in the actual code
-calculatorGraph.AddPacketToInputStream("input_video", inputPacket).AssertOk();
+Packet inputPacket; // initialize it properly in the actual code
+calculatorGraph.AddPacketToInputStream("input_video", inputPacket);
 
-var poseLandmarksPacket = new NormalizedLandmarkListPacket();
+var poseLandmarksPacket = new Packet();
 if (poseLandmarksStreamPoller.Next(poseLandmarksPacket))
 {
     if (poseLandmarksPacket.IsEmpty()) // when `observeTimestampBounds` is `true`, output packet can be empty
     {
-        var poseLandmarks = poseLandmarksPacket.Get();
+        var poseLandmarks = packet.GetProto(NormalizedLandmarkList.Parser);
         // Do something
     }
 }
@@ -88,11 +88,11 @@ private static IntPtr PoseLandmarksCallback(IntPtr graphPtr, IntPtr packetPtr)
 {
     try
     {
-        using (var packet = new NormalizedLandmarkListPacket(packetPtr, false)) // `isOwner` (the second argument) must be `false`
+        using (var packet = Packet.CreateForReference(packetPtr))
         {
             if (!packet.IsEmpty()) // when `observeTimestampBounds` is `true`, output packet can be empty
             {
-                var output = packet.Get();
+                var output = packet.GetSomething();
                 // Do something
             }
         }
@@ -113,7 +113,7 @@ To get the output, you need to initialize an output packet from the pointer.
 > :bell: The output packet is managed by C++ and you don't _own_ it.
 
 ```cs
-using (var packet = new NormalizedLandmarkListPacket(packetPtr, false)) // `isOwner` (the second argument) must be `false`
+using (var packet = Packet.CreateForReference(packetPtr))
 ```
 
 But what is the first argument for?\
@@ -139,14 +139,14 @@ See [sample code](https://github.com/homuler/MediaPipeUnityPlugin/blob/333279e13
 You need to register callbacks before running the graph.
 
 ```cs
-calculatorGraph.ObserveOutputStream("pose_landmarks", PoseLandmarksCallback).AssertOk();
+calculatorGraph.ObserveOutputStream("pose_landmarks", PoseLandmarksCallback);
 ```
 
 If the output is empty (e.g. no person in the input image), MediaPipe does not send output packets to the stream by default.
 If you want the callback to be called even when there's no output, specify `observeTimestampBounds` parameter (`false` by default).
 
 ```cs
-calculatorGraph.ObserveOutputStream("pose_landmarks", PoseLandmarksCallback, true).AssertOk();
+calculatorGraph.ObserveOutputStream("pose_landmarks", PoseLandmarksCallback, true);
 ```
 
 ### After running `CalculatorGraph`
