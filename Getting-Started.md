@@ -866,7 +866,7 @@ if (!task.Result.ok)
 
 var outputPacket = task.Result.packet;
 
-if (outputPacket != null && !outputPacket.IsEmpty())
+if (outputPacket != null)
 {
   var outputVideo = outputPacket.GetImageFrame();
 
@@ -956,7 +956,7 @@ namespace Mediapipe.Unity.Tutorial
         }
 
         var outputPacket = task.Result.packet;
-        if (outputPacket != null && !outputPacket.IsEmpty())
+        if (outputPacket != null)
         {
           var outputVideo = outputPacket.GetImageFrame();
 
@@ -1166,7 +1166,7 @@ namespace Mediapipe.Unity.Tutorial
         }
 
         var outputVideoPacket = result[0].packet;
-        if (outputVideoPacket != null && !outputVideoPacket.IsEmpty())
+        if (outputVideoPacket != null)
         {
           var outputVideo = outputVideoPacket.GetImageFrame();
           if (outputVideo.TryReadPixelData(_outputPixelData))
@@ -1177,7 +1177,7 @@ namespace Mediapipe.Unity.Tutorial
         }
 
         var multiFaceLandmarksPacket = result[1].packet;
-        if (multiFaceLandmarksPacket != null && !multiFaceLandmarksPacket.IsEmpty())
+        if (multiFaceLandmarksPacket != null)
         {
           var multiFaceLandmarks = multiFaceLandmarksPacket.GetProtoList(NormalizedLandmarkList.Parser);
           if (multiFaceLandmarks != null && multiFaceLandmarks.Count > 0)
@@ -1336,7 +1336,7 @@ namespace Mediapipe.Unity.Tutorial
         }
 
         var multiFaceLandmarksPacket = result.packet;
-        if (multiFaceLandmarksPacket != null && !multiFaceLandmarksPacket.IsEmpty())
+        if (multiFaceLandmarksPacket != null)
         {
           var multiFaceLandmarks = multiFaceLandmarksPacket.GetProtoList(NormalizedLandmarkList.Parser);
           _multiFaceLandmarksAnnotationController.DrawNow(multiFaceLandmarks);
@@ -1544,7 +1544,7 @@ namespace Mediapipe.Unity.Tutorial
         }
 
         var outputPacket = task.Result.packet;
-        if (outputPacket != null && !outputPacket.IsEmpty())
+        if (outputPacket != null)
         {
           var outputVideo = outputPacket.GetImageFrame();
 
