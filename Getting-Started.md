@@ -117,11 +117,10 @@ var graph = new CalculatorGraph(configText);
 To run a `CalculatorGraph`, call the `StartRun` method.
 
 ```cs
-graph.StartRun().AssertOk();
+graph.StartRun();
 ```
 
-Note that the `StartRun` method returns a `Status` object, which represents the result.\
-`Status#AssertOk` throws iff the result is not OK.
+Note that the `StartRun` method throws iff the result is not OK.
 
 After starting, of course we want to give inputs to the `CalculatorGraph`, right?
 
@@ -137,7 +136,7 @@ for (var i = 0; i < 10; i++)
 In MediaPipe, input is passed through a class called [`Packet`](https://google.github.io/mediapipe/framework_concepts/framework_concepts.html#packet).
 
 ```cs
-var input = new StringPacket("Hello World!");
+var input = Packet.CreateString("Hello World!");
 ```
 
 To pass an input `Packet` to the `CalculatorGraph`, we can use `CalculatorGraph#AddPacketToInputStream`.\
@@ -148,24 +147,23 @@ Note that the only input stream name of _this `CalculatorGraph`_ is `in`.
 ```cs
 for (var i = 0; i < 10; i++)
 {
-  var input = new StringPacket("Hello World!");
-  graph.AddPacketToInputStream("in", input).AssertOk();
+  var input = Packet.CreateString("Hello World!");
+  graph.AddPacketToInputStream("in", input);
 }
 ```
 
-`CalculatorGraph#AddPacketToInputStream` also returns a `Status` object, so let's call `AssertOk` here as well.
+`CalculatorGraph#AddPacketToInputStream` may also throw an exception, for instance, when the input type is invalid.
 
 After everything is done, we should
 
 1. close input streams
 1. dispose of the `CalculatorGraph`
 
-so let's do that.\
-Again, note that each method returns a `Status` object.
+so let's do that.
 
 ```cs
-graph.CloseInputStream("in").AssertOk();
-graph.WaitUntilDone().AssertOk();
+graph.CloseInputStream("in");
+graph.WaitUntilDone();
 graph.Dispose();
 ```
 
@@ -197,16 +195,16 @@ node {
 }
 ";
       var graph = new CalculatorGraph(configText);
-      graph.StartRun().AssertOk();
+      graph.StartRun();
 
       for (var i = 0; i < 10; i++)
       {
-        var input = new StringPacket("Hello World!");
-        graph.AddPacketToInputStream("in", input).AssertOk();
+        var input = Packet.CreateString("Hello World!");
+        graph.AddPacketToInputStream("in", input);
       }
 
-      graph.CloseInputStream("in").AssertOk();
-      graph.WaitUntilDone().AssertOk();
+      graph.CloseInputStream("in");
+      graph.WaitUntilDone();
       graph.Dispose();
 
       Debug.Log("Done");
@@ -230,8 +228,8 @@ Each input packet [should have a timestamp](https://google.github.io/mediapipe/f
 Let's fix the code that initializes a `Packet` as follows.
 
 ```cs
-// var input = new StringPacket("Hello World!");
-var input = new StringPacket("Hello World!", new Timestamp(i));
+// var input = Packet.CreateString("Hello World!");
+var input = Packet.CreateStringAt("Hello World!", i);
 ```
 
 ![hello-world-no-output](https://user-images.githubusercontent.com/4690128/163697591-1128ebbb-192b-40b8-92d4-8b01b6eca55a.png)
@@ -249,42 +247,30 @@ Note that the only output stream name of _this `CalculatorGraph`_ is `out`.
 var graph = new CalculatorGraph(configText);
 
 // Initialize an `OutputStreamPoller`.
-// NOTE: The type parameter is `string` since the output type is `string`.
-var poller = graph.AddOutputStreamPoller<string>("out").Value();
+var poller = graph.AddOutputStreamPoller("out");
 
-graph.StartRun().AssertOk();
+graph.StartRun();
 ```
 
-`CalculatorGraph#AddOutputStreamPoller<T>` returns a `StatusOr<T>` object.\
-`StatusOr<T>` is similar to `Status`, but it can contain a value if the `Status` is OK.
-
-> :warning: In production, you should check if it's OK before calling `StatusOr<V>#Value`.
-> ```cs
-> var statusOrPoller = graph.AddOutputStreamPoller<string>("out");
-> if (statusOrPoller.Ok())
-> {
->   var poller = statusOrPoller.Value();
-> }  
-> ```
-
-Then, we can get output using the `OutputStreamPoller<string>#Next`.\
+Then, we can get output using the `OutputStreamPoller#Next`.\
 Like inputs, outputs must be received through packets.
 
 ```cs
-graph.CloseInputStream("in").AssertOk();
+graph.CloseInputStream("in");
 
 // Initialize an empty packet
-var output = new StringPacket();
+var output = new Packet();
 
 while (poller.Next(output))
 {
-  Debug.Log(output.Get());
+  Debug.Log(output.GetString());
 }
 
-graph.WaitUntilDone().AssertOk();
+graph.WaitUntilDone();
 ```
 
 Now, our code would look like this.
+Note that `OutputStreamPoller` and `Packet` also need to be disposed.
 
 ```cs
 using UnityEngine;
@@ -310,25 +296,28 @@ node {
 }
 ";
       var graph = new CalculatorGraph(configText);
-      var poller = graph.AddOutputStreamPoller<string>("out").Value();
-      graph.StartRun().AssertOk();
+      var poller = graph.AddOutputStreamPoller("out");
+      graph.StartRun();
 
       for (var i = 0; i < 10; i++)
       {
-        var input = new StringPacket("Hello World!", new Timestamp(i));
-        graph.AddPacketToInputStream("in", input).AssertOk();
+        var input = Packet.CreateStringAt("Hello World!", i);
+        graph.AddPacketToInputStream("in", input);
       }
 
-      graph.CloseInputStream("in").AssertOk();
+      graph.CloseInputStream("in");
 
-      var output = new StringPacket();
+      var output = new Packet();
       while (poller.Next(output))
       {
         Debug.Log(output.Get());
       }
 
-      graph.WaitUntilDone().AssertOk();
+      graph.WaitUntilDone();
+
+      poller.Dispose();
       graph.Dispose();
+      output.Dispose();
 
       Debug.Log("Done");
     }
@@ -449,7 +438,7 @@ First, initialize a `CalculatorGraph` as in the Hello World example.
 
 ```cs
 var graph = new CalculatorGraph(_configAsset.text);
-graph.StartRun().AssertOk();
+graph.StartRun();
 ```
 
 In MediaPipe, image data on the CPU is stored in a class called `ImageFrame`.\
@@ -488,7 +477,7 @@ As usual, initialize a `Packet` and send it to the `CalculatorGraph`.\
 Note that the input stream name is `"input_video"` and the input type is `ImageFrame` this time.
 
 ```cs
-graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame)).AssertOk();
+graph.AddPacketToInputStream("input_video", Packet.CreateImageFrame(imageFrame));
 ```
 
 We should stop the `CalculatorGraph` on the `OnDestroy` event.\
@@ -534,13 +523,13 @@ namespace Mediapipe.Unity.Tutorial
       _pixelData = new Color32[_width * _height];
 
       _graph = new CalculatorGraph(_configAsset.text);
-      _graph.StartRun().AssertOk();
+      _graph.StartRun();
 
       while (true)
       {
         _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_pixelData));
         var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
-        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame)).AssertOk();
+        _graph.AddPacketToInputStream("input_video", Packet.CreateImageFrame(imageFrame));
 
         yield return new WaitForEndOfFrame();
       }
@@ -557,12 +546,11 @@ namespace Mediapipe.Unity.Tutorial
       {
         try
         {
-          _graph.CloseInputStream("input_video").AssertOk();
-          _graph.WaitUntilDone().AssertOk();
+          _graph.CloseInputStream("input_video");
+          _graph.WaitUntilDone();
         }
         finally
         {
-
           _graph.Dispose();
         }
       }
@@ -673,13 +661,13 @@ namespace Mediapipe.Unity.Tutorial
       yield return _resourceManager.PrepareAssetAsync("face_landmark_with_attention.bytes");
 
       _graph = new CalculatorGraph(_configAsset.text);
-      _graph.StartRun().AssertOk();
+      _graph.StartRun();
 
       while (true)
       {
         _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_pixelData));
         var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
-        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame)).AssertOk();
+        _graph.AddPacketToInputStream("input_video", Packet.CreateImageFrame(imageFrame));
 
         yield return new WaitForEndOfFrame();
       }
@@ -696,12 +684,11 @@ namespace Mediapipe.Unity.Tutorial
       {
         try
         {
-          _graph.CloseInputStream("input_video").AssertOk();
-          _graph.WaitUntilDone().AssertOk();
+          _graph.CloseInputStream("input_video");
+          _graph.WaitUntilDone();
         }
         finally
         {
-
           _graph.Dispose();
         }
       }
@@ -718,12 +705,12 @@ Oops, once again I forgot to set the timestamp.\
 But what value should I set for the timestamp this time?
 
 ### Set the correct timestamp
-In the Hello World example, the loop variable `i` was set to the value of `Timestamp`.\
-In practice, however, MediaPipe assumes that the value of `Timestamp` is in microseconds (cf.[mediapipe/framework/timestamp.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/timestamp.h#L85-L87)).
+In the Hello World example, the loop variable `i` was set to the value of timestamp.\
+In practice, however, MediaPipe assumes that the value of timestamp is in microseconds (cf.[mediapipe/framework/timestamp.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/timestamp.h#L85-L87)).
 
-> :bell: There are calculators that care about the absolute value of the `Timestamp`. Such calculators will behave unintentionally if the timestamp value is not in microseconds.
+> :bell: There are calculators that care about the absolute value of the timestamp. Such calculators will behave unintentionally if the timestamp value is not in microseconds.
 
-Let's initialize a `Timestamp` with a microsecond value from the start.
+Let's use the elapsed time in microseconds since startup as a timestamp.
 
 ```cs
 using Stopwatch = System.Diagnostics.Stopwatch;
@@ -732,7 +719,6 @@ var stopwatch = new Stopwatch();
 stopwatch.Start();
 
 var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
-var timestamp = new Timestamp(currentTimestamp);
 ```
 
 And the entire code:
@@ -786,7 +772,7 @@ namespace Mediapipe.Unity.Tutorial
       var stopwatch = new Stopwatch();
 
       _graph = new CalculatorGraph(_configAsset.text);
-      _graph.StartRun().AssertOk();
+      _graph.StartRun();
       stopwatch.Start();
 
       while (true)
@@ -794,7 +780,7 @@ namespace Mediapipe.Unity.Tutorial
         _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_pixelData));
         var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
         var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
-        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame, new Timestamp(currentTimestamp))).AssertOk();
+        _graph.AddPacketToInputStream("input_video", Packet.CreateImageFrameAt(imageFrame, currentTimestamp));
 
         yield return new WaitForEndOfFrame();
       }
@@ -811,13 +797,13 @@ namespace Mediapipe.Unity.Tutorial
       {
         try
         {
-          _graph.CloseInputStream("input_video").AssertOk();
-          _graph.WaitUntilDone().AssertOk();
+          _graph.CloseInputStream("input_video");
+          _graph.WaitUntilDone();
         }
         finally
         {
-
           _graph.Dispose();
+          _graph = null;
         }
       }
     }
@@ -836,23 +822,24 @@ This time, to handle output more easily, let's use the **OutputStream API** prov
 
 ```cs
 var graph = new CalculatorGraph(_configAsset.text);
-var outputVideoStream = new OutputStreasm<ImageFramePacket, ImageFrame>(graph, "output_video");
+var outputVideoStream = new OutputStreasm(graph, "output_video");
 ```
 
-This may sound a bit tedious, but both `Packet` type and value type of output must be specified.\
-And before running the `CalculatorGraph`, call `StartPolling`.
+Before running the `CalculatorGraph`, call `StartPolling`.
 
 ```cs
-// NOTE: StartPolling returns Status
-outputVideoStream.StartPolling().AssertOk();
-_graph.StartRun().AssertOk();
+outputVideoStream.StartPolling();
+_graph.StartRun();
 ```
 
-To get the next output, call `TryNext`.\
-It returns `true` if the next output is retrieved successfully.
+To get the next output, call `WaitNextAsync`.\
+It returns when the next output is retrieved or some error occurred.
 
 ```cs
-if (outputVideoStream.TryGetNext(out var outputVideo))
+var task = outputVideoStream.WaitNextAsync();
+yield new WaitUntil(() => task.IsCompleted);
+
+if (task.Result.ok)
 {
   // ...
 }
@@ -869,8 +856,20 @@ var outputTexture = new Texture2D(_width, _height, TextureFormat.RGBA32, false);
 var outputPixelData = new Color32[_width * _height];
 _screen.texture = outputTexture;
 
-if (outputVideoStream.TryGetNext(out var outputVideo))
+var task = outputVideoStream.WaitNextAsync();
+yield new WaitUntil(() => task.IsCompleted);
+
+if (!task.Result.ok)
 {
+  throw new Exception("Something went wrong");
+}
+
+var outputPacket = task.Result.packet;
+
+if (outputPacket != null && !outputPacket.IsEmpty())
+{
+  var outputVideo = outputPacket.GetImageFrame();
+
   if (outputVideo.TryReadPixelData(outputPixelData))
   {
     outputTexture.SetPixels32(outputPixelData);
@@ -899,6 +898,7 @@ namespace Mediapipe.Unity.Tutorial
     [SerializeField] private int _fps;
 
     private CalculatorGraph _graph;
+    private OutputStream _outputVideoStream;
     private ResourceManager _resourceManager;
 
     private WebCamTexture _webCamTexture;
@@ -935,9 +935,9 @@ namespace Mediapipe.Unity.Tutorial
       var stopwatch = new Stopwatch();
 
       _graph = new CalculatorGraph(_configAsset.text);
-      var outputVideoStream = new OutputStream<ImageFramePacket, ImageFrame>(_graph, "output_video");
-      outputVideoStream.StartPolling().AssertOk();
-      _graph.StartRun().AssertOk();
+      _outputVideoStream = new OutputStream(_graph, "output_video");
+      _outputVideoStream.StartPolling();
+      _graph.StartRun();
       stopwatch.Start();
 
       while (true)
@@ -945,16 +945,25 @@ namespace Mediapipe.Unity.Tutorial
         _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_inputPixelData));
         var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
         var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
-        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame, new Timestamp(currentTimestamp))).AssertOk();
+        _graph.AddPacketToInputStream("input_video", Packet.CreateImageFrameAt(imageFrame, currentTimestamp));
 
-        yield return new WaitForEndOfFrame();
+        var task = _outputVideoStream.WaitNextAsync();
+        yield new WaitUntil(() => task.IsCompleted);
 
-        if (outputVideoStream.TryGetNext(out var outputVideo))
+        if (!task.Result.ok)
         {
-          if (outputVideo.TryReadPixelData(_outputPixelData))
+          throw new Exception("Something went wrong");
+        }
+
+        var outputPacket = task.Result.packet;
+        if (outputPacket != null && !outputPacket.IsEmpty())
+        {
+          var outputVideo = outputPacket.GetImageFrame();
+
+          if (outputVideo.TryReadPixelData(outputPixelData))
           {
-            _outputTexture.SetPixels32(_outputPixelData);
-            _outputTexture.Apply();
+            outputTexture.SetPixels32(outputPixelData);
+            outputTexture.Apply();
           }
         }
       }
@@ -967,17 +976,20 @@ namespace Mediapipe.Unity.Tutorial
         _webCamTexture.Stop();
       }
 
+      _outputVideoStream?.Dispose();
+      _outputVideoStream = null;
+
       if (_graph != null)
       {
         try
         {
-          _graph.CloseInputStream("input_video").AssertOk();
-          _graph.WaitUntilDone().AssertOk();
+          _graph.CloseInputStream("input_video");
+          _graph.WaitUntilDone();
         }
         finally
         {
-
           _graph.Dispose();
+          _graph = null;
         }
       }
     }
@@ -1044,16 +1056,14 @@ This time, let's try to get landmark positions from the `"multi_face_landmarks"`
 
 The output type is `List<NormalizedLandmarkList>` (`std::vector<NormalizedLandmarkList>` in C++), so we can initialize the `OutputStream` like this.
 ```cs
-var multiFaceLandmarksStream = new OutputStream<NormalizedLandmarkListVectorPacket, List<NormalizedLandmarkList>>(_graph, "multi_face_landmarks");
-multiFaceLandmarksStream.StartPolling().AssertOk();
+var multiFaceLandmarksStream = new OutputStream(_graph, "multi_face_landmarks");
+multiFaceLandmarksStream.StartPolling();
 ```
 
-As with the `"output_video"` stream, we can receive the result using `OutputStream#TryGetNext`.
+As with the `"output_video"` stream, we can receive the result using `OutputStream#WaitNextAsync`.
 ```cs
-if (multiFaceLandmarksStream.TryGetNext(out var multiFaceLandmarks))
-{
-  // ...
-}
+var task = multiFaceLandmarksStream.WaitNextAsync();
+yield new WaitUntil(() => task.IsCompleted);
 ```
 
 Note that the output values are in the Image Coordinate System.\
@@ -1089,6 +1099,8 @@ namespace Mediapipe.Unity.Tutorial
     [SerializeField] private int _fps;
 
     private CalculatorGraph _graph;
+    private OutputStream _outputVideoStream;
+    private OutputStream _multiFaceLandmarksStream;
     private ResourceManager _resourceManager;
 
     private WebCamTexture _webCamTexture;
@@ -1125,11 +1137,11 @@ namespace Mediapipe.Unity.Tutorial
       var stopwatch = new Stopwatch();
 
       _graph = new CalculatorGraph(_configAsset.text);
-      var outputVideoStream = new OutputStream<ImageFramePacket, ImageFrame>(_graph, "output_video");
-      var multiFaceLandmarksStream = new OutputStream<NormalizedLandmarkListVectorPacket, List<NormalizedLandmarkList>>(_graph, "multi_face_landmarks");
-      outputVideoStream.StartPolling().AssertOk();
-      multiFaceLandmarksStream.StartPolling().AssertOk();
-      _graph.StartRun().AssertOk();
+      _outputVideoStream = new OutputStream(_graph, "output_video");
+      _multiFaceLandmarksStream = new OutputStream(_graph, "multi_face_landmarks");
+      _outputVideoStream.StartPolling();
+      _multiFaceLandmarksStream.StartPolling();
+      _graph.StartRun();
       stopwatch.Start();
 
       var screenRect = _screen.GetComponent<RectTransform>().rect;
@@ -1139,12 +1151,24 @@ namespace Mediapipe.Unity.Tutorial
         _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_inputPixelData));
         var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
         var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
-        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame, new Timestamp(currentTimestamp))).AssertOk();
+        _graph.AddPacketToInputStream("input_video", Packet.CreateImageFrameAt(imageFrame, currentTimestamp));
 
-        yield return new WaitForEndOfFrame();
+        var task = Task.WhenAll(
+          _outputVideoStream.WaitNextAsync(),
+          _multiFaceLandmarksStream.WaitNextAsync());
 
-        if (outputVideoStream.TryGetNext(out var outputVideo))
+        yield return new WaitUntil(() => task.IsCompleted);
+        var result = task.Result;
+
+        if (!result[0].ok || !result[1].ok)
         {
+          throw new Exception("Something went wrong");
+        }
+
+        var outputVideoPacket = result[0].packet;
+        if (outputVideoPacket != null && !outputVideoPacket.IsEmpty())
+        {
+          var outputVideo = outputVideoPacket.GetImageFrame();
           if (outputVideo.TryReadPixelData(_outputPixelData))
           {
             _outputTexture.SetPixels32(_outputPixelData);
@@ -1152,8 +1176,10 @@ namespace Mediapipe.Unity.Tutorial
           }
         }
 
-        if (multiFaceLandmarksStream.TryGetNext(out var multiFaceLandmarks))
+        var multiFaceLandmarksPacket = result[1].packet;
+        if (multiFaceLandmarksPacket != null && !multiFaceLandmarksPacket.IsEmpty())
         {
+          var multiFaceLandmarks = multiFaceLandmarksPacket.GetProtoList(NormalizedLandmarkList.Parser);
           if (multiFaceLandmarks != null && multiFaceLandmarks.Count > 0)
           {
             foreach (var landmarks in multiFaceLandmarks)
@@ -1174,17 +1200,22 @@ namespace Mediapipe.Unity.Tutorial
         _webCamTexture.Stop();
       }
 
+      _outputVideoStream?.Dispose();
+      _outputVideoStream = null;
+      _multiFaceLandmarksStream?.Dispose();
+      _multiFaceLandmarksStream = null;
+
       if (_graph != null)
       {
         try
         {
-          _graph.CloseInputStream("input_video").AssertOk();
-          _graph.WaitUntilDone().AssertOk();
+          _graph.CloseInputStream("input_video");
+          _graph.WaitUntilDone();
         }
         finally
         {
-
           _graph.Dispose();
+          _graph = null;
         }
       }
     }
@@ -1221,14 +1252,7 @@ Now you can render annotations using `MultiFaceLandmarkListAnnotationController`
 ```cs
 // [SerializeField] private MultiFaceLandmarkListAnnotationController _multiFaceLandmarksAnnotationController;
 
-if (multiFaceLandmarksStream.TryGetNext(out var multiFaceLandmarks))
-{
-  _multiFaceLandmarksAnnotationController.DrawNow(multiFaceLandmarks);
-}
-else
-{
-  _multiFaceLandmarksAnnotationController.DrawNow(null);
-}
+_multiFaceLandmarksAnnotationController.DrawNow(multiFaceLandmarks);
 ```
 
 It is no longer necessary to view the MediaPipe output image.\
@@ -1254,6 +1278,7 @@ namespace Mediapipe.Unity.Tutorial
     [SerializeField] private MultiFaceLandmarkListAnnotationController _multiFaceLandmarksAnnotationController;
 
     private CalculatorGraph _graph;
+    private OutputStream _multiFaceLandmarksStream;
     private ResourceManager _resourceManager;
 
     private WebCamTexture _webCamTexture;
@@ -1286,9 +1311,9 @@ namespace Mediapipe.Unity.Tutorial
       var stopwatch = new Stopwatch();
 
       _graph = new CalculatorGraph(_configAsset.text);
-      var multiFaceLandmarksStream = new OutputStream<NormalizedLandmarkListVectorPacket, List<NormalizedLandmarkList>>(_graph, "multi_face_landmarks");
-      multiFaceLandmarksStream.StartPolling().AssertOk();
-      _graph.StartRun().AssertOk();
+      _multiFaceLandmarksStream = new OutputStream(_graph, "multi_face_landmarks");
+      _multiFaceLandmarksStream.StartPolling();
+      _graph.StartRun();
       stopwatch.Start();
 
       var screenRect = _screen.GetComponent<RectTransform>().rect;
@@ -1298,12 +1323,22 @@ namespace Mediapipe.Unity.Tutorial
         _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_inputPixelData));
         var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
         var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
-        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame, new Timestamp(currentTimestamp))).AssertOk();
+        _graph.AddPacketToInputStream("input_video", Packet.CreateImageFrame(imageFrame, currentTimestamp));
 
-        yield return new WaitForEndOfFrame();
+        var task = _multiFaceLandmarksStream.WaitNextAsync();
 
-        if (multiFaceLandmarksStream.TryGetNext(out var multiFaceLandmarks))
+        yield return new WaitUntil(() => task.IsCompleted);
+        var result = task.Result;
+
+        if (!result.ok)
         {
+          throw new Exception("Something went wrong");
+        }
+
+        var multiFaceLandmarksPacket = result.packet;
+        if (multiFaceLandmarksPacket != null && !multiFaceLandmarksPacket.IsEmpty())
+        {
+          var multiFaceLandmarks = multiFaceLandmarksPacket.GetProtoList(NormalizedLandmarkList.Parser);
           _multiFaceLandmarksAnnotationController.DrawNow(multiFaceLandmarks);
         }
         else
@@ -1320,17 +1355,20 @@ namespace Mediapipe.Unity.Tutorial
         _webCamTexture.Stop();
       }
 
+      _multiFaceLandmarksStream?.Dispose();
+      _multiFaceLandmarksStream = null;
+
       if (_graph != null)
       {
         try
         {
-          _graph.CloseInputStream("input_video").AssertOk();
-          _graph.WaitUntilDone().AssertOk();
+          _graph.CloseInputStream("input_video");
+          _graph.WaitUntilDone();
         }
         finally
         {
-
           _graph.Dispose();
+          _graph = null;
         }
       }
     }
@@ -1404,7 +1442,7 @@ if (!GpuManager.IsInitialized)
 }
 
 _graph = new CalculatorGraph(_configAsset.text);
-_graph.SetGpuResources(GpuManager.GpuResources).AssertOk();
+_graph.SetGpuResources(GpuManager.GpuResources);
 ```
 
 Note that you need to dispose of GPU resources when the program exits.
@@ -1440,6 +1478,7 @@ namespace Mediapipe.Unity.Tutorial
     [SerializeField] private int _fps;
 
     private CalculatorGraph _graph;
+    private OutputStream _outputVideoStream;
     private ResourceManager _resourceManager;
 
     private WebCamTexture _webCamTexture;
@@ -1482,11 +1521,11 @@ namespace Mediapipe.Unity.Tutorial
       var stopwatch = new Stopwatch();
 
       _graph = new CalculatorGraph(_configAsset.text);
-      _graph.SetGpuResources(GpuManager.GpuResources).AssertOk();
+      _graph.SetGpuResources(GpuManager.GpuResources);
 
-      var outputVideoStream = new OutputStream<ImageFramePacket, ImageFrame>(_graph, "output_video");
-      outputVideoStream.StartPolling().AssertOk();
-      _graph.StartRun().AssertOk();
+      _outputVideoStream = new OutputStream(_graph, "output_video");
+      _outputVideoStream.StartPolling();
+      _graph.StartRun();
       stopwatch.Start();
 
       while (true)
@@ -1494,16 +1533,25 @@ namespace Mediapipe.Unity.Tutorial
         _inputTexture.SetPixels32(_webCamTexture.GetPixels32(_inputPixelData));
         var imageFrame = new ImageFrame(ImageFormat.Types.Format.Srgba, _width, _height, _width * 4, _inputTexture.GetRawTextureData<byte>());
         var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
-        _graph.AddPacketToInputStream("input_video", new ImageFramePacket(imageFrame, new Timestamp(currentTimestamp))).AssertOk();
+        _graph.AddPacketToInputStream("input_video", Packet.CreateIma(imageFrame, new Timestamp(currentTimestamp))).AssertOk();
 
-        yield return new WaitForEndOfFrame();
+        var task = _outputVideoStream.WaitNextAsync();
+        yield new WaitUntil(() => task.IsCompleted);
 
-        if (outputVideoStream.TryGetNext(out var outputVideo))
+        if (!task.Result.ok)
         {
-          if (outputVideo.TryReadPixelData(_outputPixelData))
+          throw new Exception("Something went wrong");
+        }
+
+        var outputPacket = task.Result.packet;
+        if (outputPacket != null && !outputPacket.IsEmpty())
+        {
+          var outputVideo = outputPacket.GetImageFrame();
+
+          if (outputVideo.TryReadPixelData(outputPixelData))
           {
-            _outputTexture.SetPixels32(_outputPixelData);
-            _outputTexture.Apply();
+            outputTexture.SetPixels32(outputPixelData);
+            outputTexture.Apply();
           }
         }
       }
@@ -1516,6 +1564,9 @@ namespace Mediapipe.Unity.Tutorial
         _webCamTexture.Stop();
       }
 
+      _outputVideoStream?.Dispose();
+      _outputVideoStream = null;
+
       if (_graph != null)
       {
         try
@@ -1525,8 +1576,8 @@ namespace Mediapipe.Unity.Tutorial
         }
         finally
         {
-
           _graph.Dispose();
+          _graph = null;
         }
       }
 
