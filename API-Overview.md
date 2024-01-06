@@ -3,11 +3,9 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
 - [MediaPipe API](#mediapipe-api)
   - [CalculatorGraph](#calculatorgraph)
   - [CalculatorGraphConfig](#calculatorgraphconfig)
-  - [Packet\<T\>](#packett)
+  - [Packet](#packet)
   - [Timestamp](#timestamp)
   - [ImageFrame](#imageframe)
-  - [Status](#status)
-  - [StatusOr\<T\>](#statusort)
   - [Protocol Buffers](#protocol-buffers)
   - [Gpu Compute](#gpu-compute)
     - [GpuResources](#gpuresources)
@@ -60,7 +58,7 @@ When your target platform supports GPU compute, you can make use of it.
 See [GPU Compute](#gpu-compute) for more details.
 
 ```cs
-var gpuResources = GpuResources.Create().Value();
+var gpuResources = GpuResources.Create();
 calculatorGraph.SetGpuResources(gpuResources);
 ```
 
@@ -71,13 +69,8 @@ You need to do some work before running the `CalculatorGraph` to receive outputs
 `OutputStreamPoller` provides a synchronous, polling API for accessing a stream's output.
 
 ```cs
-// Suppose the name of the output stream is `out` and the output type is `string`.
-var statusOrPoller = calculatorGraph.AddOutputStreamPoller<string>("out");
-
-if (statusOrPoller.Ok())
-{
-  var poller = statusOrPoller.Value();
-}
+// Suppose the name of the output stream is `out`.
+var poller = calculatorGraph.AddOutputStreamPoller("out");
 ```
 
 `OutputStreamPoller` won't return values by default if there's no output (e.g. faces are not detected in the input image).\
@@ -86,7 +79,7 @@ Because `OutputStreamPoller#Next` will block the thread until it gets a new valu
 To get an empty packet when there's no output, set `observeTimestampBounds` (the 2nd argument) to `true`.
 
 ```cs
-var statusOrPoller = calculatorGraph.AddOutputStreamPoller("out", true);
+var poller = calculatorGraph.AddOutputStreamPoller("out", true);
 ```
 
 #### Register NativePacketCallback
@@ -95,7 +88,7 @@ Note that those listeners will be called from a thread other than the main threa
 
 ```cs
 // Suppose the name of the output stream is `out` and the output type is `string`.
-calculatorGraph.ObserveOutputStream("out", Foo.Callback).AssertOk();
+calculatorGraph.ObserveOutputStream("out", Foo.Callback);
 
 class Foo
 {
@@ -103,7 +96,7 @@ class Foo
   [AOT.MonoPInvokeCallback(typeof(CalculatorGraph.NativePacketCallback))]
   private static IntPtr Callback(IntPtr graphPtr, int streamId, IntPtr packetPtr)
   {
-    using (var packet = new StringPacket(packetPtr, false)) // `packetPtr` is a reference to the output packet
+    using (var packet = Packet.CreateForReference(packetPtr)) // `packetPtr` is a reference to the output packet
     {
       // ...
     }    
@@ -114,12 +107,12 @@ class Foo
 As with `CalculatorGraph#AddOutputStreamPoller`, to emit an empty packet when there's no output, set `observeTimestampBounds` to `true`.
 
 ```cs
-calculatorGraph.ObserveOutputStream("out", Foo.Callback, true).AssertOk();
+calculatorGraph.ObserveOutputStream("out", Foo.Callback, true);
 ```
 
 ### Start Running
 ```cs
-calculatorGraph.StartRun().AssertOk();
+calculatorGraph.StartRun();
 ```
 
 If your graph receives `SidePacket`, you can set it here.
@@ -127,19 +120,19 @@ If your graph receives `SidePacket`, you can set it here.
 ```cs
 var sidePacket = new SidePacket();
 
-sidePacket.Emplace("num_faces", new IntPacket(2));
-sidePacket.Emplace("with_attention", new BoolPacket(true));
+sidePacket.Emplace("num_faces", Packet.CreateInt(2));
+sidePacket.Emplace("with_attention", Packet.CreateBool(true));
 
-calculatorGraph.StartRun(sidePacket).AssertOk();
+calculatorGraph.StartRun(sidePacket);
 ```
 
 ### During Running
 #### Send input packets
 ```cs
-var timestamp = new Timestamp(0);
+var timestamp = 0;
 
 // Suppose the name of the input stream is `in` and the input type is `string`.
-calculatorGraph.AddPacketToInputStream("in", new StringPacket("Hello World!", timestamp)).AssertOk();
+calculatorGraph.AddPacketToInputStream("in", Packet.CreateStringAt("Hello World!", timestamp));
 ```
 
 See [Timestamp](#timestamp) to know how to set up `Timestamp`.
@@ -149,13 +142,13 @@ To get output packets from `OutputStreamPoller`, you need to call `OutputStreamP
 
 ```cs
 // NOTE: this packet can be reused in a loop
-var packet = new StringPacket(); // initialize an empty packet
+var packet = new Packet(); // initialize an empty packet
 
 if (poller.Next(packet)) // `OutputStreamPoller#Next` will block the thread
 {
   if (!packet.IsEmpty()) // if `observeTimestampBounds` is set to `true`, output packets can be empty
   {
-    var value = packet.Get();
+    var value = packet.GetString();
     // ...
   }
 }
@@ -168,19 +161,19 @@ First, close the input source.
 
 ```cs
 // Suppose the name of the input stream is `in`.
-calculatorGraph.CloseInputStream("in").AssertOk();
+calculatorGraph.CloseInputStream("in");
 ```
 
 If there are several input sources, you may want to close them at once.
 
 ```cs
-calculatorGraph.CloseAllPacketSources().AssertOk();
+calculatorGraph.CloseAllPacketSources();
 ```
 
 After that, stop `CalculatorGraph`.
 
 ```cs
-calculatorGraph.WaitUntilDone().AssertOk();
+calculatorGraph.WaitUntilDone();
 calculatorGraph.Dispose();
 ```
 
@@ -212,9 +205,7 @@ var config = CalculatorGraphConfig.Parser.ParseFromTextFormat("your favorite con
 
 using (var validatedGraphConfig = new ValidatedGraphConfig())
 {
-  var status = validatedGraphConfig.Initialize(config);
-
-  status.AssertOk(); // throws if the config is not valid
+  validatedGraphConfig.Initialize(config); // throws if the config is not valid
 }
 ```
 
@@ -231,7 +222,7 @@ var config = CalculatorGraphConfig.Parser.ParseFromTextFormat("your favorite con
 
 using (var validatedGraphConfig = new ValidatedGraphConfig())
 {
-  validatedGraphConfig.Initialize(config).AssertOk();
+  validatedGraphConfig.Initialize(config);
 
   // NOTE: Calculator#Options is an [Extension](https://developers.google.com/protocol-buffers/docs/proto#extensions)
   //       To parse it, we need to initialize an `ExtensionRegistry`.
@@ -248,7 +239,7 @@ using (var validatedGraphConfig = new ValidatedGraphConfig())
 }
 ```
 
-## Packet\<T\>
+## Packet
 > [mediapipe/framework/packet.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/packet.h)
 > ```cpp
 > // A generic container class which can hold data of any type.  The type of
@@ -264,94 +255,82 @@ using (var validatedGraphConfig = new ValidatedGraphConfig())
 > // This class is thread compatible.
 > ```
 
-`Packet<T>` is used to communicate data with MediaPipe (cf. https://google.github.io/mediapipe/framework_concepts/framework_concepts.html#packet).
+`Packet` is used to communicate data with MediaPipe (cf. https://google.github.io/mediapipe/framework_concepts/framework_concepts.html#packet).
 
-For example, if the input type is `string`, you cannot send a `string` directly to the `CalculatorGraph`, but need to initialize `StringPacket` which contains the data.\
-The same is true when receiving the output, which is not the data itself, but a `Packet<T>` that contains it.
-
-For those familiar with the C++ API, the major difference in the C# API is that the type of the data must be specified at initialization time, not when accessing to it.
+For example, if the input type is `string`, you cannot send a `string` directly to the `CalculatorGraph`, but need to initialize `Packet` which contains the data.\
+The same is true when receiving the output, which is not the data itself, but a `Packet` that contains it.
 
 ### Initialization
-`Packet<T>` is an abstract class, so to initialize it, you need to initialize a concrete class that inherits it.\
-Usually _TypeName_Packet inherits `Packet<_Type_Name>`.
-
 To initialize an empty packet, call the default constructor.
+You don't need to care the data type.
 ```cs
 // the data type is string
-var stringPacket = new StringPacket();
-
-// the data type is int
-var intPacket = new IntPacket();
+var stringPacket = new Packet();
 ```
 
-It is also possible to initialize a packet with the data, although not all classes support this.
+It is also possible to initialize a packet with the data.
+To do so, call a `Packet.Create~` method.
+These methods are similar to the official [packet_creator](https://developers.google.com/mediapipe/api/solutions/python/mp/packet_creator) APIs.
+
+TODO: list all methods.
 
 ```cs
-var stringPacket = new StringPacket("data");
-var intPacket = new IntPacket(0);
+var stringPacket = Packet.CreateString("data");
+var intPacket = Packet.CreateInt(0);
 ```
 
 You can also set the timestamp at the initialization time.
 
-> :bell: You need to set a `Timestamp` to the input packet before sending it to MediaPipe (cf. https://google.github.io/mediapipe/framework_concepts/packets.html).
+> :bell: You need to set a timestamp to the input packet before sending it to MediaPipe (cf. https://google.github.io/mediapipe/framework_concepts/packets.html).
 
 ```cs
-var stringPacket = new StringPacket("data", new Timestamp(0));
-var intPacket = new IntPacket(0, new Timestamp(1));
+var stringPacket = Packet.CreateString("data", 0);
+var intPacket = Packet.CreateInt(0, 1);
 ```
 
 If it's impossible to set the timestamp at the initialization time, you can set it after (not recommended).
 
 ```cs
-var stringPacket = new StringPacket("data");
+var stringPacket = Packet.CreateString("data");
 
-stringPacket = stringPacket.At(new Timestamp(0));
+stringPacket = stringPacket.At(0);
 ```
 
 There is one exceptional case where you need to initialize a packet using `IntPtr` (see [#Register NativePacketCallback](#register-nativepacketcallback)).
 
 ```cs
-// ATTENTION!:
-//   The 2nd argument (`isOwner`) must be `false`, since `NativePacketCallback` only receives
-//   the reference to the packet.
-//   That is, the packet is managed by MediaPipe (unmanaged code).
-var stringPacket = new StringPacket(packetPtr, false);
+// NOTE: In such a case, you don't need to manage the Packet (it is managed by MediaPipe).
+var stringPacket = Packet.CreateForReference(packetPtr);
 ```
 
 ### Get the value
-You can use `Get` or `Consume` to read the value.\
-`Get` copies the value, while `Consume` moves the value and empties the packet.
+You can use `Get~` methods to read the value.
 
-> :warning: `Consume` is not supported by all classes.
-
-Unless the data is large, it is better to use `Get`.
+TODO: list all methods.
 
 ```cs
-var stringPacket = new StringPacket("data");
-var str = stringPacket.Get(); // "data"
+var stringPacket = Packet.CreateString("data");
+var str = stringPacket.GetString(); // "data"
 
-// `Packet<T>#Consume` returns `StatusOr<T>`.
-var imageFramePacket = new ImageFramePacket(imageFrame);
-var imageFrame = imageFramePacket.Consume().Value();
+var imageFramePacket = Packet.CreateImageFrame(imageFrame);
+var imageFrame = imageFramePacket.GetImageFrame();
 
 // In a `NativePacketCallback`.
-var handLandmarksPacket = new NormalizedLandmarkListVectorPacket(packetPtr, false);
+var handLandmarksPacket = Packet.CreateForReference(packetPtr);
 
 // If the packet can be empty, you need to check if it's empty before calling `Get`.
-if (!handLandmarksPacket().IsEmpty())
+if (!handLandmarksPacket.IsEmpty())
 {
-  var handLandmarks = handLandmarksPacket.Get();
+  var handLandmarks = handLandmarksPacket.GetProtoList(NormalizedLandmarkList.Parser);
 }
 ```
 
-> :warning: When reading the output packet, it's possible that the packet is still referenced by native code. In that case, you cannot use `Consume`.
-
 ### Get the timestamp
 ```cs
-var stringPacket = new StringPacket("data", new Timestamp(10));
-var timestamp = stringPacket.Timestamp();
+var stringPacket = Packet.CreateStringAt("data", 10);
+var timestamp = stringPacket.TimestampMicroseconds();
 
-Debug.Log(timestamp.Microseconds()); // 10
+Debug.Log(timestamp); // 10
 ```
 
 ## Timestamp
@@ -378,14 +357,13 @@ var stopwatch = new System.Diagnostics.Stopwatch();
 stopwatch.Start();
 
 var currentTimestampMicrosec = stopwatch.ElapsedTicks / (TimeSpan.TicksPerMillisecond / 1000);
-var timestamp = new Timestamp(currentTimestampMicrosec);
 ```
 
 ### Get its value
 When working with output packets, you may want to know their timestamps.
 
 ```cs
-var microsec = timestamp.Microseconds(); // Get the value in microseconds.
+var microsec = packet.TimestampMicroseconds(); // Get the value in microseconds.
 ```
 
 ## ImageFrame
@@ -472,78 +450,6 @@ if (arCameraManager.TryAcquireLatestCpuImage(out var image))
 }
 ```
 
-## Status
-Many APIs return `Status`, which is a wrapper of `absl::Status`.
-
-> [absl/status/status.h](https://github.com/abseil/abseil-cpp/blob/e854df09dfcb35056c1d42420028648ee0ebebaf/absl/status/status.h)
-> ```cpp
-> // absl::Status
-> //
-> // The `absl::Status` class is generally used to gracefully handle errors
-> // across API boundaries (and in particular across RPC boundaries). Some of
-> // these errors may be recoverable, but others may not. Most
-> // functions which can produce a recoverable error should be designed to return
-> // either an `absl::Status` (or the similar `absl::StatusOr<T>`, which holds
-> // either an object of type `T` or an error).
-> ```
-
-### Initialization
-```cs
-// When it's successful
-var okStatus = Status.Ok();
-
-// When an error occurs
-var errorStatus = Status.FailedPrecondition("the reason here");
-```
-
-### Validation
-```cs
-status.AssertOk(); // throws if it's not OK
-
-if (status.Ok()) // this line won't throw
-{
-  // do something
-}
-else
-{
-  Debug.Log(status.ToString()); // log the error message
-}
-```
-
-## StatusOr\<T\>
-`StatusOr<T>` is similar to `Status`.
-
-> [absl/status/statusor.h](https://github.com/abseil/abseil-cpp/blob/e854df09dfcb35056c1d42420028648ee0ebebaf/absl/status/statusor.h)
-> ```cpp
-> // absl::StatusOr<T>
-> //
-> // The `absl::StatusOr<T>` class template is a union of an `absl::Status` object
-> // and an object of type `T`. The `absl::StatusOr<T>` models an object that is
-> // either a usable object, or an error (of type `absl::Status`) explaining why
-> // such an object is not present. An `absl::StatusOr<T>` is typically the return
-> // value of a function which may fail.
-> ```
-
-### Initialization
-There is no case where you need to initialize `StatusOr<T>` instances directly.
-
-### Validation
-```cs
-// Some APIs return a `StatusOr<T>` instance.
-// NOTE: `StatusOrGpuResources` is `StatusOr<GpuResources>`
-StatusOrGpuResources statusOrGpuResources = GpuResources.Create();
-
-// `StatusOr<T>#status` returns the internal `Status`.
-statusOrGpuResources.status.AssertOk();
-
-// `StatusOr<T>#Ok` returns true iff it's OK
-if (statusOrGpuResources.Ok())
-{
-  // `StatusOr<T>#Value` returns the internal value if it's OK.
-  var value = statusOrGpuResources.Value();
-}
-```
-
 ## Protocol Buffers
 Many classes provided by this plugin are Protocol Buffer classes.
 
@@ -561,7 +467,7 @@ If GPU compute is supported on your target platform, you can enable it.
 To make use of GPU, you need to initialize `GpuResources` and set it to your `CalculatorGraph`.
 
 ```cs
-var gpuResources = GpuResources.Create().Value();
+var gpuResources = GpuResources.Create();
 calculatorGraph.SetGpuResources(gpuResources);
 
 // `SetGpuResources` must be called before `StartRun`.
@@ -573,10 +479,7 @@ You can initialize `GpuResources` using `GpuResources.Create`.\
 See also [mediapipe/gpu/gpu_shared_data_internal.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/gpu/gpu_shared_data_internal.h).
 
 ```cs
-var statusOrGpuResources = GpuResources.Create();
-statusOrGpuResources.status.AssertOk(); // throws if GPU computing is not supported.
-
-var gpuResources = statusOrGpuResources.Value();
+var gpuResources = GpuResources.Create(); // throws if GPU computing is not supported.
 ```
 
 When the [Graphics API](https://docs.unity3d.com/Manual/GraphicsAPIs.html) is OpenGL ES, you can share the context with MediaPipe (cf. https://google.github.io/mediapipe/framework_concepts/gpu.html#opengl-es-support).
@@ -612,7 +515,7 @@ class GpuInitializer
     yield return new WaitUntil(() => _IsContextInitialized);
 
     // Call `GpuResources.Create` with the current context.
-    var statusOrGpuResources = GpuResources.Create(_CurrentContext);
+    var gpuResources = GpuResources.Create(_CurrentContext);
     // ...
   }
 }
@@ -633,7 +536,7 @@ This class is useful when you'd like to manipulate a `GpuBuffer` instance.
 
 #### Initialization
 ```cs
-var gpuResources = GpuResources.Create().Value();
+var gpuResources = GpuResources.Create();
 var glCalculatorHelper = new GlCalculatorHelper();
 glCalculatorHelper.InitializeForTest(gpuResources);
 ```
@@ -644,7 +547,6 @@ glCalculatorHelper.InitializeForTest(gpuResources);
    cf. [mediapipe/examples/desktop/demo_run_graph_main_gpu.cc](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/examples/desktop/demo_run_graph_main_gpu.cc#L124-L137).
 
    ```cs
-   var timestamp = new Timestamp(0);
    glCalculatorHelper.RunInGlContext(() => {
      var texture = glCalculatorHelper.CreateSourceTexture(imageFrame);
      var gpuBuffer = texture.GetGpuBufferFrame();
@@ -652,7 +554,7 @@ glCalculatorHelper.InitializeForTest(gpuResources);
      Gl.Flush();
      texture.Release();
 
-     return calculatorGraph.AddPacketToInputStream("in", new GpuBufferPacket(gpuBuffer, timestamp));
+     return calculatorGraph.AddPacketToInputStream("in", Packet.CreateGpuBufferAt(gpuBuffer, 0));
    });
    ```
 
