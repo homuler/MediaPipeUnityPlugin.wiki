@@ -239,7 +239,7 @@ using (var validatedGraphConfig = new ValidatedGraphConfig())
 }
 ```
 
-## Packet
+## Packet\<T\>
 > [mediapipe/framework/packet.h](https://github.com/google/mediapipe/blob/c6c80c37452d0938b1577bd1ad44ad096ca918e0/mediapipe/framework/packet.h)
 > ```cpp
 > // A generic container class which can hold data of any type.  The type of
@@ -262,7 +262,7 @@ The same is true when receiving the output, which is not the data itself, but a 
 
 ### Initialization
 To initialize an empty packet, call the default constructor.
-You don't need to care the data type.
+
 ```cs
 // the data type is string
 var stringPacket = new Packet<string>();
@@ -304,9 +304,7 @@ var stringPacket = Packet.CreateForReference(packetPtr);
 ```
 
 ### Get the value
-You can use `Get~` methods to read the value.
-
-TODO: list all methods.
+You can use `Get` methods to read the value.
 
 ```cs
 var stringPacket = Packet.CreateString("data");
@@ -321,6 +319,7 @@ var handLandmarksPacket = Packet<NormalizedLandmarkList>.CreateForReference(pack
 // If the packet can be empty, you need to check if it's empty before calling `Get`.
 if (!handLandmarksPacket.IsEmpty())
 {
+  // For now, to get the proto message, you need to specify the parser.
   var handLandmarks = handLandmarksPacket.Get(NormalizedLandmarkList.Parser);
 }
 ```
