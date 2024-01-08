@@ -3,7 +3,7 @@ It is assumed that you have read the [Framework Concepts](https://google.github.
 - [MediaPipe API](#mediapipe-api)
   - [CalculatorGraph](#calculatorgraph)
   - [CalculatorGraphConfig](#calculatorgraphconfig)
-  - [Packet](#packet)
+  - [Packet\<TValue\>](#packett)
   - [Timestamp](#timestamp)
   - [ImageFrame](#imageframe)
   - [Protocol Buffers](#protocol-buffers)
@@ -69,8 +69,8 @@ You need to do some work before running the `CalculatorGraph` to receive outputs
 `OutputStreamPoller` provides a synchronous, polling API for accessing a stream's output.
 
 ```cs
-// Suppose the name of the output stream is `out`.
-var poller = calculatorGraph.AddOutputStreamPoller("out");
+// Suppose the name of the output stream is `out` and the output type is `string`.
+var poller = calculatorGraph.AddOutputStreamPoller<string>("out");
 ```
 
 `OutputStreamPoller` won't return values by default if there's no output (e.g. faces are not detected in the input image).\
@@ -79,7 +79,7 @@ Because `OutputStreamPoller#Next` will block the thread until it gets a new valu
 To get an empty packet when there's no output, set `observeTimestampBounds` (the 2nd argument) to `true`.
 
 ```cs
-var poller = calculatorGraph.AddOutputStreamPoller("out", true);
+var poller = calculatorGraph.AddOutputStreamPoller<string>("out", true);
 ```
 
 #### Register NativePacketCallback
@@ -115,10 +115,10 @@ calculatorGraph.ObserveOutputStream("out", Foo.Callback, true);
 calculatorGraph.StartRun();
 ```
 
-If your graph receives `SidePacket`, you can set it here.
+If your graph receives `PacketMap` (= `SidePacket`), you can set it here.
 
 ```cs
-var sidePacket = new SidePacket();
+var sidePacket = new PacketMap();
 
 sidePacket.Emplace("num_faces", Packet.CreateInt(2));
 sidePacket.Emplace("with_attention", Packet.CreateBool(true));
@@ -142,13 +142,13 @@ To get output packets from `OutputStreamPoller`, you need to call `OutputStreamP
 
 ```cs
 // NOTE: this packet can be reused in a loop
-var packet = new Packet(); // initialize an empty packet
+var packet = new Packet<string>(); // initialize an empty packet
 
 if (poller.Next(packet)) // `OutputStreamPoller#Next` will block the thread
 {
   if (!packet.IsEmpty()) // if `observeTimestampBounds` is set to `true`, output packets can be empty
   {
-    var value = packet.GetString();
+    var value = packet.Get();
     // ...
   }
 }
@@ -265,7 +265,7 @@ To initialize an empty packet, call the default constructor.
 You don't need to care the data type.
 ```cs
 // the data type is string
-var stringPacket = new Packet();
+var stringPacket = new Packet<string>();
 ```
 
 It is also possible to initialize a packet with the data.
@@ -284,8 +284,8 @@ You can also set the timestamp at the initialization time.
 > :bell: You need to set a timestamp to the input packet before sending it to MediaPipe (cf. https://google.github.io/mediapipe/framework_concepts/packets.html).
 
 ```cs
-var stringPacket = Packet.CreateString("data", 0);
-var intPacket = Packet.CreateInt(0, 1);
+var stringPacket = Packet.CreateStringAt("data", 0);
+var intPacket = Packet.CreateIntAt(0, 1);
 ```
 
 If it's impossible to set the timestamp at the initialization time, you can set it after (not recommended).
@@ -310,18 +310,18 @@ TODO: list all methods.
 
 ```cs
 var stringPacket = Packet.CreateString("data");
-var str = stringPacket.GetString(); // "data"
+var str = stringPacket.Get(); // "data"
 
 var imageFramePacket = Packet.CreateImageFrame(imageFrame);
-var imageFrame = imageFramePacket.GetImageFrame();
+var imageFrame = imageFramePacket.Get();
 
 // In a `NativePacketCallback`.
-var handLandmarksPacket = Packet.CreateForReference(packetPtr);
+var handLandmarksPacket = Packet<NormalizedLandmarkList>.CreateForReference(packetPtr);
 
 // If the packet can be empty, you need to check if it's empty before calling `Get`.
 if (!handLandmarksPacket.IsEmpty())
 {
-  var handLandmarks = handLandmarksPacket.GetProtoList(NormalizedLandmarkList.Parser);
+  var handLandmarks = handLandmarksPacket.Get(NormalizedLandmarkList.Parser);
 }
 ```
 
