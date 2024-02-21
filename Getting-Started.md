@@ -839,7 +839,7 @@ It returns when the next output is retrieved or some error occurred.
 
 ```cs
 var task = outputVideoStream.WaitNextAsync();
-yield new WaitUntil(() => task.IsCompleted);
+yield return new WaitUntil(() => task.IsCompleted);
 
 if (task.Result.ok)
 {
@@ -859,7 +859,7 @@ var outputPixelData = new Color32[_width * _height];
 _screen.texture = outputTexture;
 
 var task = outputVideoStream.WaitNextAsync();
-yield new WaitUntil(() => task.IsCompleted);
+yield return new WaitUntil(() => task.IsCompleted);
 
 if (!task.Result.ok)
 {
@@ -950,7 +950,7 @@ namespace Mediapipe.Unity.Tutorial
         _graph.AddPacketToInputStream("input_video", Packet.CreateImageFrameAt(imageFrame, currentTimestamp));
 
         var task = _outputVideoStream.WaitNextAsync();
-        yield new WaitUntil(() => task.IsCompleted);
+        yield return new WaitUntil(() => task.IsCompleted);
 
         if (!task.Result.ok)
         {
@@ -1065,7 +1065,7 @@ multiFaceLandmarksStream.StartPolling();
 As with the `"output_video"` stream, we can receive the result using `OutputStream#WaitNextAsync`.
 ```cs
 var task = multiFaceLandmarksStream.WaitNextAsync();
-yield new WaitUntil(() => task.IsCompleted);
+yield return new WaitUntil(() => task.IsCompleted);
 ```
 
 Note that the output values are in the Image Coordinate System.\
@@ -1538,7 +1538,7 @@ namespace Mediapipe.Unity.Tutorial
         _graph.AddPacketToInputStream("input_video", Packet.CreateImageFrameAt(imageFrame, currentTimestamp));
 
         var task = _outputVideoStream.WaitNextAsync();
-        yield new WaitUntil(() => task.IsCompleted);
+        yield return new WaitUntil(() => task.IsCompleted);
 
         if (!task.Result.ok)
         {
