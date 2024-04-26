@@ -1084,6 +1084,7 @@ Here is the sample code and the result.
 ```cs
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 using Mediapipe.Unity.CoordinateSystem;
@@ -1155,19 +1156,18 @@ namespace Mediapipe.Unity.Tutorial
         var currentTimestamp = stopwatch.ElapsedTicks / (System.TimeSpan.TicksPerMillisecond / 1000);
         _graph.AddPacketToInputStream("input_video", Packet.CreateImageFrameAt(imageFrame, currentTimestamp));
 
-        var task = Task.WhenAll(
-          _outputVideoStream.WaitNextAsync(),
-          _multiFaceLandmarksStream.WaitNextAsync());
+        var task1 = _outputVideoStream.WaitNextAsync();
+        var task2 = _multiFaceLandmarksStream.WaitNextAsync();
+        var task = Task.WhenAll(task1, task2);
 
         yield return new WaitUntil(() => task.IsCompleted);
-        var result = task.Result;
 
-        if (!result[0].ok || !result[1].ok)
+        if (!task1.Result.ok || !task2.Result.ok)
         {
-          throw new Exception("Something went wrong");
+          throw new System.Exception("Something went wrong");
         }
 
-        var outputVideoPacket = result[0].packet;
+        var outputVideoPacket = task1.Result.packet;
         if (outputVideoPacket != null)
         {
           var outputVideo = outputVideoPacket.Get();
@@ -1178,7 +1178,7 @@ namespace Mediapipe.Unity.Tutorial
           }
         }
 
-        var multiFaceLandmarksPacket = result[1].packet;
+        var multiFaceLandmarksPacket = task2.Result.packet;
         if (multiFaceLandmarksPacket != null)
         {
           var multiFaceLandmarks = multiFaceLandmarksPacket.Get(NormalizedLandmarkList.Parser);
